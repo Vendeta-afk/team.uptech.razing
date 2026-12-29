@@ -8,12 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <meta name="theme-color" content="#12161f" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Uptech Razing" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon-192.svg" />
   <style>
     :root {
       --bg: #0c0e12;
@@ -55,6 +49,118 @@
       backdrop-filter: blur(4px);
     }
 
+    dialog.modal-shell[open] {
+      animation: modalPopIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    dialog.modal-shell[open]::backdrop {
+      animation: fadeIn 200ms ease-out both;
+    }
+
+    dialog.modal-shell.closing {
+      animation: modalPopOut 180ms cubic-bezier(0.4, 0, 1, 1) both;
+    }
+
+    dialog.modal-shell.closing::backdrop {
+      animation: fadeOut 180ms ease-in both;
+    }
+
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes modalPopOut {
+      from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(8px) scale(0.97);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    @keyframes cardFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes toastSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    button, a {
+      transition: transform 140ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease, opacity 180ms ease;
+    }
+
+    button:active:not(:disabled), a:active {
+      transform: scale(0.95);
+    }
+
+    #productGrid > article {
+      animation: cardFadeUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    #productGrid > article:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    #productGrid > article img {
+      transition: transform 280ms ease;
+    }
+
+    #productGrid > article:hover img {
+      transform: scale(1.03);
+    }
+
+    #toastBanner:not(.hidden) {
+      animation: toastSlideIn 200ms ease-out both;
+    }
+
+    #kpiStrip:not(.hidden),
+    #modeToggleBtn.mode-switch-pop {
+      animation: toastSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
     /* Prevent mobile browsers from zooming in when focusing inputs */
     input, select, textarea {
       font-size: 16px;
@@ -71,9 +177,6 @@
         inset 0 -1px 0 rgba(238, 77, 45, 0.165);
     }
   </style>
-  <button id="installAppBtn" class="primary-btn hidden" type="button">
-        INSTALL
-      </button>
 </head>
 <body class="min-h-screen bg-[#0c0e12] text-[#f5f7fa]">
   <!-- Sticky Header -->
@@ -105,7 +208,7 @@
             <div class="flex items-center gap-1.5">
               <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Uptech Razing</h1>
               <span class="hidden sm:inline-flex rounded bg-black/35 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-orange-200">
-                Style your Ride!
+                Gear Up Your Ride!
               </span>
             </div>
             <p class="text-[11px] text-white/80 truncate">Morong, Rizal, PH</p>
@@ -113,7 +216,7 @@
         </button>
 
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button id="openSyncBtn" type="button" aria-label="Google Sheets Sync" title="Google Sheets Sync" class="mechanic-only hidden grid h-8 w-8 place-items-center rounded-xl bg-[#0c0e12]/65 hover:bg-[#0c0e12] border border-white/20 text-white transition cursor-pointer">
+          <button id="openSyncBtn" type="button" aria-label="Google Sheets Sync (Not connected)" title="Google Sheets Sync (Not connected)" class="mechanic-only hidden grid h-8 w-8 place-items-center rounded-xl bg-[#0c0e12]/65 hover:bg-[#0c0e12] border border-white/20 text-neutral-400 transition cursor-pointer">
             <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20 12a8 8 0 0 1-13.66 5.66L4 15.32" />
               <polyline points="4 20 4 15.32 8.68 15.32" />
@@ -147,48 +250,64 @@
   </main>
 
   <!-- Floating Liquid Glass Search & Scan Notch -->
-  <div class="pointer-events-none fixed inset-x-0 bottom-11 sm:bottom-8 z-40 px-3 flex justify-center">
-    <div class="pointer-events-auto liquid-glass-notch w-1/2 min-w-[216px] max-w-[256px] rounded-full p-1.5 flex items-center gap-1.5">
-      <div class="relative flex-1 min-w-0">
-        <input
-          id="searchInput"
-          type="search"
-          placeholder="Search..."
-          class="w-full rounded-full bg-black/25 border border-white/10 pl-3.5 pr-12 py-2 text-[16px] leading-none text-white placeholder-white/55 focus:outline-none focus:border-[#ff9d66]/75"
-        />
-        <div class="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
-          <button id="clearSearchBtn" type="button" aria-label="Clear search" class="hidden rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white/80 hover:text-white cursor-pointer">
-            ✕
-          </button>
-          <button id="searchGoBtn" type="button" class="hidden rounded-full bg-[#ee4d2d]/85 hover:bg-[#c9381c] px-2 py-0.5 text-[10px] font-extrabold text-white cursor-pointer">
-            Go
-          </button>
-        </div>
-      </div>
-      <button id="openScanBtn" type="button" aria-label="Scan barcode" class="shrink-0 grid h-9 w-9 place-items-center rounded-full bg-[#ee4d2d]/75 hover:bg-[#ee4d2d] border border-white/20 text-white shadow-[0_0_12px_rgba(238,77,45,0.34)] transition cursor-pointer">
-        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 7V5a1 1 0 0 1 1-1h2" />
-          <path d="M17 4h2a1 1 0 0 1 1 1v2" />
-          <path d="M20 17v2a1 1 0 0 1-1 1h-2" />
-          <path d="M7 20H5a1 1 0 0 1-1-1v-2" />
-          <line x1="7" y1="9" x2="7" y2="15" />
-          <line x1="10.5" y1="8.5" x2="10.5" y2="15.5" />
-          <line x1="14" y1="9" x2="14" y2="15" />
-          <line x1="17" y1="8.5" x2="17" y2="15.5" />
+  <div class="pointer-events-none fixed inset-x-0 bottom-3 sm:bottom-4 z-40 px-3 sm:px-5 flex justify-center">
+    <div class="pointer-events-auto w-full max-w-2xl flex items-center justify-center gap-3 sm:gap-4">
+      <div aria-label="Menu" title="Menu" class="shrink-0 grid h-12 w-12 place-items-center rounded-full bg-[#151820]/85 border border-white/15 text-white/85 shadow-[0_12px_28px_rgba(0,0,0,0.45)] backdrop-blur-md">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17" x2="20" y2="17" />
         </svg>
+      </div>
+      <button id="openComposerBtn" type="button" aria-label="Add product to inventory" title="Add SKU" class="mechanic-only hidden shrink-0 grid h-12 w-12 place-items-center rounded-full bg-[#ee4d2d] hover:bg-[#c9381c] border border-white/25 text-white shadow-[0_12px_28px_rgba(0,0,0,0.45)] transition cursor-pointer">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      </button>
+
+      <div class="liquid-glass-notch flex-1 min-w-0 max-w-[320px] rounded-full p-1.5 flex items-center gap-1.5">
+        <div class="relative flex-1 min-w-0">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search..."
+            class="w-full rounded-full bg-black/25 border border-white/10 pl-3.5 pr-12 py-2 text-[16px] leading-none text-white placeholder-white/55 focus:outline-none focus:border-[#ff9d66]/75"
+          />
+          <div class="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+            <button id="clearSearchBtn" type="button" aria-label="Clear search" class="hidden rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white/80 hover:text-white cursor-pointer">
+              ✕
+            </button>
+            <button id="searchGoBtn" type="button" class="hidden rounded-full bg-[#ee4d2d]/85 hover:bg-[#c9381c] px-2 py-0.5 text-[10px] font-extrabold text-white cursor-pointer">
+              Go
+            </button>
+          </div>
+        </div>
+        <button id="openScanBtn" type="button" aria-label="Scan barcode" class="shrink-0 grid h-9 w-9 place-items-center rounded-full bg-[#ee4d2d]/75 hover:bg-[#ee4d2d] border border-white/20 text-white shadow-[0_0_12px_rgba(238,77,45,0.34)] transition cursor-pointer">
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7V5a1 1 0 0 1 1-1h2" />
+            <path d="M17 4h2a1 1 0 0 1 1 1v2" />
+            <path d="M20 17v2a1 1 0 0 1-1 1h-2" />
+            <path d="M7 20H5a1 1 0 0 1-1-1v-2" />
+            <line x1="7" y1="9" x2="7" y2="15" />
+            <line x1="10.5" y1="8.5" x2="10.5" y2="15.5" />
+            <line x1="14" y1="9" x2="14" y2="15" />
+            <line x1="17" y1="8.5" x2="17" y2="15.5" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Floating Cart Button (Customer mode, aligned on the same row) -->
+      <button id="openCartBtn" type="button" aria-label="Open cart" title="Cart" class="customer-only hidden shrink-0 relative grid h-12 w-12 place-items-center rounded-full bg-[#ee4d2d] hover:bg-[#c9381c] border border-white/25 text-white shadow-[0_12px_28px_rgba(0,0,0,0.45)] transition cursor-pointer">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="20" r="1.5" />
+          <circle cx="17" cy="20" r="1.5" />
+          <path d="M3 4h2l2.2 11.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L22 7H6" />
+        </svg>
+        <span id="cartCountBadge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full bg-white text-[#ee4d2d] text-[10px] font-extrabold leading-[20px] text-center shadow">0</span>
       </button>
     </div>
   </div>
-
-  <!-- Floating Cart Button (Bottom Right) -->
-  <button id="openCartBtn" type="button" aria-label="Open cart" title="Cart" class="customer-only hidden fixed bottom-11 sm:bottom-8 right-4 z-40 grid h-12 w-12 place-items-center rounded-full bg-[#ee4d2d] hover:bg-[#c9381c] border border-white/25 text-white shadow-[0_12px_28px_rgba(0,0,0,0.45)] transition cursor-pointer">
-    <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="9" cy="20" r="1.5" />
-      <circle cx="17" cy="20" r="1.5" />
-      <path d="M3 4h2l2.2 11.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L22 7H6" />
-    </svg>
-    <span id="cartCountBadge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full bg-white text-[#ee4d2d] text-[10px] font-extrabold leading-[20px] text-center shadow">0</span>
-  </button>
 
   <!-- Product Details Modal -->
   <dialog id="detailModal" class="modal-shell">
@@ -221,7 +340,7 @@
             <dd id="detailFitment" class="font-semibold text-white"></dd>
           </div>
           <div>
-            <dt class="text-[#9aa4b5]">Stock / Min Alert</dt>
+            <dt class="text-[#9aa4b5]">Stock</dt>
             <dd id="detailStock" class="font-mono font-semibold text-white"></dd>
           </div>
           <div>
@@ -345,9 +464,12 @@
       <p class="text-xs text-[#9aa4b5]">Enter the shop PIN (<strong class="text-white">0303</strong>) or use one-click demo unlock.</p>
       <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN (0303)" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3.5 py-2.5 text-center text-base font-mono tracking-[0.35em] text-white focus:outline-none focus:border-[#ee4d2d]" />
       <p id="pinError" class="text-xs text-[#ff7357] min-h-[1rem]"></p>
-      <div class="grid grid-cols-2 gap-2">
-        <button id="demoUnlockBtn" type="button" class="rounded-xl border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-3 py-2 text-xs font-bold text-[#ffb38a] cursor-pointer">One-Click Demo Unlock</button>
-        <button type="submit" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-3 py-2 text-xs font-extrabold text-white cursor-pointer">Unlock Mechanic</button>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="demoUnlockBtn" type="button" class="rounded-xl border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-3.5 py-2 text-xs font-bold text-[#ffb38a] cursor-pointer">Demo Unlock</button>
+        <div class="flex items-center gap-2">
+          <button type="button" data-close="pinModal" class="rounded-xl border border-[#2a3140] bg-transparent hover:bg-[#1e232e] px-3.5 py-2 text-xs font-bold text-white cursor-pointer">Cancel</button>
+          <button type="submit" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-4 py-2 text-xs font-extrabold text-white cursor-pointer">Unlock</button>
+        </div>
       </div>
     </form>
   </dialog>
@@ -360,37 +482,38 @@
         <button type="button" data-close="composerModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
       </div>
       <input id="editIdInput" type="hidden" />
-      <div class="grid grid-cols-2 gap-2.5">
+      <div class="flex items-center gap-3 rounded-xl border border-[#2a3140] bg-[#0c0e12]/70 p-2.5">
+        <img id="imagePreview" src="" alt="Preview" class="hidden h-12 w-12 rounded-lg object-cover border border-[#2a3140] shrink-0" />
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-bold text-white">Product Photo</div>
+          <div id="imagePreviewMeta" class="text-[11px] text-[#9aa4b5] truncate">Using auto SVG badge</div>
+        </div>
+        <label class="shrink-0 rounded-lg border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-2.5 py-1.5 text-[11px] font-bold text-white cursor-pointer">
+          Upload
+          <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
+        </label>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
         <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
           SKU Code
-          <input id="skuInput" type="text" required placeholder="UR-RCB-09" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white uppercase focus:outline-none focus:border-[#ee4d2d]" />
+          <input id="skuInput" type="text" required class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white uppercase focus:outline-none focus:border-[#ee4d2d]" />
         </label>
         <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
           Category
-          <input id="categoryInput" type="text" required value="" placeholder="Category" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white placeholder-white/60 uppercase focus:outline-none focus:border-[#ee4d2d]" />
+          <input id="categoryInput" type="text" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white uppercase focus:outline-none focus:border-[#ee4d2d]" />
         </label>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div class="grid grid-cols-2 gap-2">
         <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
           Brand Name
-          <input id="brandInput" type="text" value="" placeholder="Brand name" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white placeholder-white/60 uppercase focus:outline-none focus:border-[#ee4d2d]" />
+          <input id="brandInput" type="text" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white uppercase focus:outline-none focus:border-[#ee4d2d]" />
         </label>
         <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
           Part Name
-          <input id="nameInput" type="text" required value="" placeholder="Part name" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white placeholder-white/60 uppercase focus:outline-none focus:border-[#ee4d2d]" />
+          <input id="nameInput" type="text" required class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white uppercase focus:outline-none focus:border-[#ee4d2d]" />
         </label>
       </div>
-      <div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/70 p-2.5 flex flex-col gap-2">
-        <div class="flex items-center justify-between gap-2">
-          <label class="rounded-lg border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-3 py-1.5 text-xs font-bold text-[#ffb38a] cursor-pointer">
-            Add Photo
-            <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
-          </label>
-          <span id="imagePreviewMeta" class="text-[11px] text-[#9aa4b5] truncate">Using auto SVG badge</span>
-        </div>
-        <img id="imagePreview" alt="SKU preview" class="hidden h-28 w-full rounded-lg object-cover border border-[#2a3140]" />
-      </div>
-      <div class="grid grid-cols-3 gap-2">
+      <div class="grid grid-cols-2 gap-2">
         <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
           Price (₱)
           <input id="priceInput" type="number" min="0" step="1" required class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-2.5 py-2 text-sm text-white focus:outline-none focus:border-[#ee4d2d]" />
@@ -398,10 +521,6 @@
         <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
           Stock Qty
           <input id="stockInput" type="number" min="0" step="1" required class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-2.5 py-2 text-sm text-white focus:outline-none focus:border-[#ee4d2d]" />
-        </label>
-        <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
-          Min Alert
-          <input id="minStockInput" type="number" min="0" step="1" required class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-2.5 py-2 text-sm text-white focus:outline-none focus:border-[#ee4d2d]" />
         </label>
       </div>
       <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
@@ -424,7 +543,6 @@
           <p class="text-[11px] text-[#9aa4b5]">Connect an Apps Script Web App to push &amp; pull inventory</p>
         </div>
         <div class="flex items-center gap-2">
-          <span id="sheetStatusBadge" role="status" aria-label="Not connected" title="Not connected" class="inline-block h-3 w-3 rounded-full border border-white/20 bg-neutral-500 transition-colors"></span>
           <button type="button" data-close="syncModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
         </div>
       </div>
@@ -444,6 +562,16 @@
         <button id="connectSheetBtn" type="button" class="rounded-xl border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-3 py-2 text-xs font-bold text-[#ffb38a] cursor-pointer">Connect</button>
         <button id="pullRemoteBtn" type="button" class="rounded-xl border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-3 py-2 text-xs font-bold text-white cursor-pointer">Pull Sheet</button>
         <button id="pushRemoteBtn" type="button" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-3 py-2 text-xs font-extrabold text-white cursor-pointer">Push Sheet</button>
+      </div>
+
+      <div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/70 p-2.5 flex items-center justify-between gap-2.5">
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-white">Apps Script Code</div>
+          <div class="text-[11px] text-[#9aa4b5] truncate">Paste into Extensions → Apps Script, then Deploy Web App</div>
+        </div>
+        <button id="copyAppsScriptBtn" type="button" class="shrink-0 rounded-lg border border-[#ee4d2d]/60 bg-[#ee4d2d]/15 hover:bg-[#ee4d2d] px-3 py-1.5 text-xs font-extrabold text-[#ffb38a] hover:text-white transition cursor-pointer">
+          Copy Code
+        </button>
       </div>
 
       <label class="flex items-center justify-between gap-3 rounded-xl border border-[#2a3140] bg-[#0c0e12]/70 px-3 py-2.5 text-xs cursor-pointer">
@@ -480,8 +608,13 @@
         <button type="button" data-close="scanModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
       </div>
       <div class="relative aspect-video w-full overflow-hidden rounded-xl border border-[#2a3140] bg-[#0c0e12]">
-        <video id="scanVideo" autoplay playsinline muted class="h-full w-full object-cover"></video>
+        <video id="scanVideo" autoplay playsinline muted class="h-full w-full object-cover origin-center transition-transform duration-150"></video>
         <div class="pointer-events-none absolute inset-x-8 top-1/2 h-0.5 -translate-y-1/2 bg-[#ee4d2d]"></div>
+      </div>
+      <div id="scanZoomWrap" class="flex items-center gap-2.5 rounded-xl border border-[#2a3140] bg-[#0c0e12]/70 px-3 py-2">
+        <span class="text-[11px] font-bold text-[#9aa4b5]">Zoom</span>
+        <input id="scanZoomRange" type="range" min="1" max="3" step="0.1" value="1" class="flex-1 accent-[#ee4d2d] cursor-pointer" aria-label="Scanner zoom level" />
+        <span id="scanZoomLabel" class="min-w-[34px] text-right text-[11px] font-mono font-bold text-white">1.0x</span>
       </div>
       <p id="scanStatus" class="text-xs text-[#9aa4b5] min-h-[1.1em]">Ready</p>
       <form id="manualScanForm" class="flex gap-2">
@@ -565,17 +698,20 @@
     let pushDebounceTimer = null;
 
     function updateSheetBadge() {
-      const badge = document.getElementById("sheetStatusBadge");
-      if (!badge) return;
+      const btn = document.getElementById("openSyncBtn");
+      if (!btn) return;
+      const isMech = state.role === "mechanic" && isMechanicUnlocked();
+      const mechCls = isMech ? "" : "hidden";
       if (state.sheetConnected && state.syncUrl) {
-        const label = state.autoSync ? "Connected (Auto Sync On)" : "Connected";
-        badge.setAttribute("aria-label", label);
-        badge.setAttribute("title", label);
-        badge.className = "inline-block h-3 w-3 rounded-full border border-emerald-300/60 bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.65)] transition-colors";
+        const label = state.autoSync ? "Google Sheets Sync: Connected (Auto Sync On)" : "Google Sheets Sync: Connected";
+        btn.setAttribute("aria-label", label);
+        btn.setAttribute("title", label);
+        btn.className = `mechanic-only ${mechCls} grid h-8 w-8 place-items-center rounded-xl bg-[#0c0e12]/65 hover:bg-[#0c0e12] border border-white/20 text-emerald-400 transition cursor-pointer`.trim();
       } else {
-        badge.setAttribute("aria-label", "Not connected");
-        badge.setAttribute("title", "Not connected");
-        badge.className = "inline-block h-3 w-3 rounded-full border border-white/20 bg-neutral-500 transition-colors";
+        const label = "Google Sheets Sync: Not connected";
+        btn.setAttribute("aria-label", label);
+        btn.setAttribute("title", label);
+        btn.className = `mechanic-only ${mechCls} grid h-8 w-8 place-items-center rounded-xl bg-[#0c0e12]/65 hover:bg-[#0c0e12] border border-white/20 text-neutral-400 transition cursor-pointer`.trim();
       }
     }
 
@@ -584,6 +720,101 @@
       url.searchParams.set("action", action);
       if (state.sheetTab) url.searchParams.set("sheet", state.sheetTab);
       return url.toString();
+    }
+
+    const APPS_SCRIPT_CODE = `const DEFAULT_SHEET = "Inventory";
+const HEADERS = ["id","sku","brand","name","category","price","stock","minStock","fitment","rack","rating","likes","notes","imageUrl","accent","updatedAt"];
+
+function getSheet_(name) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const tab = (name || DEFAULT_SHEET).trim() || DEFAULT_SHEET;
+  let sh = ss.getSheetByName(tab);
+  if (!sh) {
+    sh = ss.insertSheet(tab);
+    sh.appendRow(HEADERS);
+  }
+  return sh;
+}
+
+function doGet(e) {
+  const action = (e && e.parameter && e.parameter.action) || "pull";
+  const sh = getSheet_(e && e.parameter && e.parameter.sheet);
+  if (action === "ping") {
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, sheet: sh.getName() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  const values = sh.getDataRange().getValues();
+  const rows = values.length > 1 ? values.slice(1) : [];
+  const items = rows.filter(r => r[0] || r[1]).map((r, i) => ({
+    id: String(r[0] || ("sku-" + (i + 1))),
+    sku: String(r[1] || ""),
+    brand: String(r[2] || ""),
+    name: String(r[3] || ""),
+    category: String(r[4] || "GENERAL"),
+    price: Number(r[5] || 0),
+    stock: Number(r[6] || 0),
+    minStock: Number(r[7] ?? 2),
+    fitment: String(r[8] || ""),
+    rack: String(r[9] || "SHOP"),
+    rating: Number(r[10] || 4.9),
+    likes: Number(r[11] || 0),
+    notes: String(r[12] || ""),
+    imageUrl: String(r[13] || ""),
+    accent: String(r[14] || "#ee4d2d"),
+    updatedAt: Number(r[15] || Date.now())
+  }));
+  return ContentService.createTextOutput(JSON.stringify({ items }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+  const sh = getSheet_(body.sheet || (e && e.parameter && e.parameter.sheet));
+  const items = Array.isArray(body.items) ? body.items : [];
+  const rows = items.map(it => HEADERS.map(h => it[h] ?? ""));
+  sh.clearContents();
+  sh.appendRow(HEADERS);
+  if (rows.length) sh.getRange(2, 1, rows.length, HEADERS.length).setValues(rows);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, count: rows.length }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    async function copyAppsScriptCode() {
+      const statusEl = document.getElementById("syncStatus");
+      const btn = document.getElementById("copyAppsScriptBtn");
+      let copied = false;
+
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(APPS_SCRIPT_CODE);
+          copied = true;
+        } catch {}
+      }
+
+      if (!copied) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = APPS_SCRIPT_CODE;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          copied = document.execCommand("copy");
+          document.body.removeChild(ta);
+        } catch {}
+      }
+
+      if (copied) {
+        if (btn) {
+          const prev = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = prev; }, 1600);
+        }
+        if (statusEl) statusEl.textContent = "Apps Script copied. Paste it in Extensions → Apps Script.";
+      } else if (statusEl) {
+        statusEl.textContent = "Copy failed on this browser.";
+      }
     }
 
     function normalizeSheetItems(payload) {
@@ -690,6 +921,8 @@
     document.getElementById("pullRemoteBtn").addEventListener("click", async () => {
       await pullFromSheet(false);
     });
+
+    document.getElementById("copyAppsScriptBtn").addEventListener("click", copyAppsScriptCode);
 
     async function pushToSheet(silent = false) {
       localStorage.setItem(KEYS.remote, JSON.stringify(state.items));
@@ -845,6 +1078,9 @@
         toggleBtn.textContent = mechActive ? "M" : "C";
         toggleBtn.setAttribute("aria-pressed", String(mechActive));
         toggleBtn.setAttribute("title", mechActive ? "Mechanic mode (click for Customer)" : "Customer mode (click for Mechanic)");
+        toggleBtn.classList.remove("mode-switch-pop");
+        void toggleBtn.offsetWidth;
+        toggleBtn.classList.add("mode-switch-pop");
       }
 
       updateSheetBadge();
@@ -971,7 +1207,6 @@
       document.getElementById("nameInput").value = "";
       document.getElementById("priceInput").value = "0";
       document.getElementById("stockInput").value = "1";
-      document.getElementById("minStockInput").value = "2";
       document.getElementById("fitmentInput").value = "";
       pendingPhotoDataUrl = "";
       document.getElementById("imageFileInput").value = "";
@@ -1046,16 +1281,6 @@
                 <h2 class="text-sm font-extrabold text-white leading-snug line-clamp-2 uppercase">${escapeXml(titleText)}</h2>
                 <p class="text-[11px] text-[#9aa4b5] truncate uppercase">${escapeXml(String(item.fitment || "UNIVERSAL").toUpperCase())}</p>
               </div>
-              <div class="absolute top-2.5 right-2.5">
-                ${stockBadge}
-              </div>
-            </div>
-            <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
-              <div class="flex flex-col gap-1">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[#9aa4b5]">${escapeXml(item.category || "General")}</span>
-                <h2 class="text-sm font-extrabold text-white leading-snug line-clamp-2">${escapeXml(item.name)}</h2>
-                <p class="text-[11px] text-[#9aa4b5] truncate">${escapeXml(item.fitment || "Universal")}</p>
-              </div>
               <div class="flex items-center justify-between gap-2 pt-1 border-t border-[#2a3140]/70">
                 <span class="text-base font-extrabold text-[#ff7357]">${formatPeso(item.price)}</span>
                 <div class="flex items-center gap-1.5">
@@ -1084,6 +1309,14 @@
     // Header & Mode listeners
     document.getElementById("openAboutBtn").addEventListener("click", () => {
       document.getElementById("aboutModal").showModal();
+    });
+
+    document.getElementById("openComposerBtn").addEventListener("click", () => {
+      if (!isMechanicUnlocked()) {
+        requestMechanicMode();
+        return;
+      }
+      openAddComposer();
     });
 
     document.getElementById("modeToggleBtn").addEventListener("click", () => {
@@ -1177,7 +1410,7 @@
       const name = document.getElementById("nameInput").value.trim().toUpperCase();
       const price = Math.max(0, Number(document.getElementById("priceInput").value || 0));
       const stock = Math.max(0, Number(document.getElementById("stockInput").value || 0));
-      const minStock = Math.max(0, Number(document.getElementById("minStockInput").value || 0));
+      const minStock = 2;
       const fitment = document.getElementById("fitmentInput").value.trim().toUpperCase();
 
       if (!sku || !name) return;
@@ -1233,7 +1466,7 @@
       document.getElementById("detailMeta").textContent = `★ ${Number(item.rating || 4.9).toFixed(1)}`;
       document.getElementById("detailCategory").textContent = String(item.category || "GENERAL").toUpperCase();
       document.getElementById("detailFitment").textContent = String(item.fitment || "UNIVERSAL").toUpperCase();
-      document.getElementById("detailStock").textContent = `${stock} / MIN ${minStock}`;
+      document.getElementById("detailStock").textContent = `${stock}`;
       document.getElementById("detailRack").textContent = String(item.rack || "SHOP").toUpperCase();
       document.getElementById("detailNotes").textContent = String(item.notes || "NO EXTRA NOTES.").toUpperCase();
 
@@ -1278,7 +1511,6 @@
         document.getElementById("nameInput").value = String(item.name || "").toUpperCase();
         document.getElementById("priceInput").value = String(item.price || 0);
         document.getElementById("stockInput").value = String(item.stock || 0);
-        document.getElementById("minStockInput").value = String(item.minStock ?? 2);
         document.getElementById("fitmentInput").value = String(item.fitment || "").toUpperCase();
         pendingPhotoDataUrl = "";
         document.getElementById("imageFileInput").value = "";
@@ -1375,6 +1607,27 @@
     let scanStream = null;
     let scanRaf = 0;
 
+    async function applyScannerZoom(value) {
+      const zoom = Math.max(1, Number(value) || 1);
+      const label = document.getElementById("scanZoomLabel");
+      const video = document.getElementById("scanVideo");
+      if (label) label.textContent = `${zoom.toFixed(1)}x`;
+
+      const track = scanStream?.getVideoTracks?.()[0];
+      const caps = track?.getCapabilities?.();
+      if (track && caps?.zoom) {
+        const clamped = Math.min(caps.zoom.max, Math.max(caps.zoom.min, zoom));
+        try {
+          await track.applyConstraints({ advanced: [{ zoom: clamped }] });
+          if (video) video.style.transform = "scale(1)";
+          return;
+        } catch {}
+      }
+
+      // Fallback CSS zoom when hardware zoom isn't supported (e.g., iOS Safari / desktop)
+      if (video) video.style.transform = `scale(${zoom})`;
+    }
+
     function stopScanner() {
       if (scanRaf) cancelAnimationFrame(scanRaf);
       scanRaf = 0;
@@ -1382,6 +1635,12 @@
         scanStream.getTracks().forEach(t => t.stop());
         scanStream = null;
       }
+      const zoomInput = document.getElementById("scanZoomRange");
+      const zoomLabel = document.getElementById("scanZoomLabel");
+      const video = document.getElementById("scanVideo");
+      if (zoomInput) zoomInput.value = "1";
+      if (zoomLabel) zoomLabel.textContent = "1.0x";
+      if (video) video.style.transform = "scale(1)";
     }
 
     async function startScanner() {
@@ -1396,6 +1655,26 @@
         scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
         video.srcObject = scanStream;
         await video.play();
+
+        // Configure zoom slider range based on camera capabilities if available
+        const track = scanStream.getVideoTracks?.()[0];
+        const caps = track?.getCapabilities?.();
+        const zoomInput = document.getElementById("scanZoomRange");
+        if (zoomInput) {
+          if (caps?.zoom) {
+            zoomInput.min = String(caps.zoom.min || 1);
+            zoomInput.max = String(Math.min(caps.zoom.max || 3, 5));
+            zoomInput.step = String(caps.zoom.step || 0.1);
+            zoomInput.value = String(caps.zoom.min || 1);
+          } else {
+            zoomInput.min = "1";
+            zoomInput.max = "3";
+            zoomInput.step = "0.1";
+            zoomInput.value = "1";
+          }
+          applyScannerZoom(zoomInput.value);
+        }
+
         if ("BarcodeDetector" in window) {
           const detector = new BarcodeDetector({ formats: ["qr_code", "ean_13", "code_128", "upc_a"] });
           status.textContent = "Scanning...";
@@ -1430,22 +1709,34 @@
       startScanner();
     });
 
-    document.getElementById("manualScanForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const code = document.getElementById("manualBarcodeInput").value.trim();
-      searchInput.value = code;
-      state.search = code;
-      updateSearchButtons();
-      renderGrid();
-      document.getElementById("scanModal").close();
+    document.getElementById("scanZoomRange").addEventListener("input", e => {
+      applyScannerZoom(e.target.value);
     });
 
     // Modal close buttons
+    function closeDialogAnimated(dialog) {
+      if (!dialog || !dialog.open || dialog.classList.contains("closing")) return;
+      if (dialog.id === "scanModal") stopScanner();
+      dialog.classList.add("closing");
+      setTimeout(() => {
+        dialog.classList.remove("closing");
+        if (dialog.open) dialog.close();
+      }, 170);
+    }
+
     document.querySelectorAll("[data-close]").forEach(btn => {
       btn.addEventListener("click", () => {
         const id = btn.dataset.close;
-        if (id === "scanModal") stopScanner();
-        document.getElementById(id)?.close();
+        closeDialogAnimated(document.getElementById(id));
+      });
+    });
+
+    // Close modals when clicking outside the panel (on the backdrop)
+    document.querySelectorAll("dialog.modal-shell").forEach(dialog => {
+      dialog.addEventListener("click", e => {
+        if (e.target === dialog) {
+          closeDialogAnimated(dialog);
+        }
       });
     });
 
