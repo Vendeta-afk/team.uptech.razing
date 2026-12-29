@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uptech Razing — Moto Parts Inventory</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --surface: #151820;
+      --surface-2: #1e232e;
+      --border: #2a3140;
+      --text: #f5f7fa;
+      --muted: #9aa4b5;
+      --shopee: #ee4d2d;
+      --shopee-dark: #c9381c;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    .shopee-header {
+      background: linear-gradient(135deg, #ee4d2d 0%, #d4371a 55%, #161922 100%);
+    }
+
+    dialog.modal-shell {
+      border: none;
+      background: transparent;
+      padding: 1rem;
+      max-width: 31rem;
+      width: 100%;
+      margin: auto;
+    }
+
+    dialog.modal-shell::backdrop {
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(4px);
+    }
+
+    /* Prevent mobile browsers from zooming in when focusing inputs */
+    input, select, textarea {
+      font-size: 16px;
+    }
+
+    .liquid-glass-notch {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(21, 24, 32, 0.56) 50%, rgba(12, 14, 18, 0.66) 100%);
+      backdrop-filter: blur(16px) saturate(135%);
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.165);
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.255),
+        inset 0 -1px 0 rgba(238, 77, 45, 0.165);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0c0e12] text-[#f5f7fa]">
+  <!-- Sticky Header -->
+  <header class="shopee-header sticky top-0 z-30 border-b border-[#2a3140]/80 shadow-lg backdrop-blur-md">
+    <div class="mx-auto max-w-6xl px-3 sm:px-5 py-2.5 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <button id="openAboutBtn" type="button" aria-label="About Uptech Razing" class="flex items-center gap-2.5 min-w-0 text-left rounded-xl hover:bg-black/15 pr-2 py-0.5 transition cursor-pointer">
+          <div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#0c0e12]/90 border border-[#ff4d2d]/60 text-[#ff5a2a] shadow-[0_0_14px_rgba(238,77,45,0.45)]">
+            <svg viewBox="0 0 30 26" class="h-5 w-6" fill="none" aria-hidden="true">
+              <!-- Aggressive barbed upward spear arrow -->
+              <path d="M8.5 23L6.5 17.5L8.5 15.5L10.5 17.5L8.5 23Z" fill="currentColor" />
+              <path d="M8.5 18V3.5M8.5 3.5L2.5 11.5L7.5 9.5L8.5 3.5ZM8.5 3.5L14.5 11.5L9.5 9.5L8.5 3.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              <!-- Slanted menacing checkered finish line -->
+              <g transform="skewX(-14) translate(6, 0)">
+                <rect x="13" y="4" width="3.2" height="3.2" fill="#ffffff" />
+                <rect x="19.4" y="4" width="3.2" height="3.2" fill="#ffffff" />
+                <rect x="16.2" y="7.2" width="3.2" height="3.2" fill="currentColor" />
+                <rect x="22.6" y="7.2" width="3.2" height="3.2" fill="currentColor" />
+                <rect x="13" y="10.4" width="3.2" height="3.2" fill="currentColor" />
+                <rect x="19.4" y="10.4" width="3.2" height="3.2" fill="currentColor" />
+                <rect x="16.2" y="13.6" width="3.2" height="3.2" fill="#ffffff" />
+                <rect x="22.6" y="13.6" width="3.2" height="3.2" fill="#ffffff" />
+                <rect x="13" y="16.8" width="3.2" height="3.2" fill="#ffffff" />
+                <rect x="19.4" y="16.8" width="3.2" height="3.2" fill="#ffffff" />
+              </g>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Uptech Razing</h1>
+              <span class="hidden sm:inline-flex rounded bg-black/35 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-orange-200">
+                Shopee Mall Style
+              </span>
+            </div>
+            <p class="text-[11px] text-white/80 truncate">Morong, Rizal, PH</p>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="openSyncBtn" type="button" aria-label="Google Sheets Sync" title="Google Sheets Sync" class="mechanic-only hidden grid h-8 w-8 place-items-center rounded-xl bg-[#0c0e12]/65 hover:bg-[#0c0e12] border border-white/20 text-white transition cursor-pointer">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 12a8 8 0 0 1-13.66 5.66L4 15.32" />
+              <polyline points="4 20 4 15.32 8.68 15.32" />
+              <path d="M4 12a8 8 0 0 1 13.66-5.66L20 8.68" />
+              <polyline points="20 4 20 8.68 15.32 8.68" />
+            </svg>
+          </button>
+
+          <div role="group" aria-label="View mode" class="flex items-center rounded-xl bg-[#0c0e12]/75 border border-white/15 p-0.5">
+            <button id="modeToggleBtn" type="button" aria-label="Switch Customer or Mechanic mode" aria-pressed="false" class="rounded-lg bg-[#ee4d2d] px-3 py-1 text-xs font-extrabold text-white transition cursor-pointer">
+              C
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-3 sm:px-5 pt-4 pb-28">
+    <!-- Mechanic KPI Strip -->
+    <section id="kpiStrip" aria-label="Mechanic inventory KPIs" class="mechanic-only hidden flex flex-wrap items-center justify-center gap-2.5 mb-4"></section>
+
+    <!-- Toast -->
+    <div id="toastBanner" class="hidden mb-4 rounded-xl border border-[#ee4d2d]/40 bg-[#151820] px-3.5 py-2.5 text-xs text-[#ff9d66] flex items-center justify-between gap-3">
+      <span id="toastMessage"></span>
+      <button id="toastDismiss" type="button" class="text-[#9aa4b5] hover:text-white font-bold cursor-pointer">✕</button>
+    </div>
+
+    <!-- Product Grid -->
+    <section id="productGrid" aria-live="polite" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></section>
+  </main>
+
+  <!-- Floating Liquid Glass Search & Scan Notch -->
+  <div class="pointer-events-none fixed inset-x-0 bottom-11 sm:bottom-8 z-40 px-3 flex justify-center">
+    <div class="pointer-events-auto liquid-glass-notch w-1/2 min-w-[216px] max-w-[256px] rounded-full p-1.5 flex items-center gap-1.5">
+      <div class="relative flex-1 min-w-0">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Search..."
+          class="w-full rounded-full bg-black/25 border border-white/10 pl-3.5 pr-12 py-2 text-[16px] leading-none text-white placeholder-white/55 focus:outline-none focus:border-[#ff9d66]/75"
+        />
+        <div class="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+          <button id="clearSearchBtn" type="button" aria-label="Clear search" class="hidden rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white/80 hover:text-white cursor-pointer">
+            ✕
+          </button>
+          <button id="searchGoBtn" type="button" class="hidden rounded-full bg-[#ee4d2d]/85 hover:bg-[#c9381c] px-2 py-0.5 text-[10px] font-extrabold text-white cursor-pointer">
+            Go
+          </button>
+        </div>
+      </div>
+      <button id="openScanBtn" type="button" aria-label="Scan barcode" class="shrink-0 grid h-9 w-9 place-items-center rounded-full bg-[#ee4d2d]/75 hover:bg-[#ee4d2d] border border-white/20 text-white shadow-[0_0_12px_rgba(238,77,45,0.34)] transition cursor-pointer">
+        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 7V5a1 1 0 0 1 1-1h2" />
+          <path d="M17 4h2a1 1 0 0 1 1 1v2" />
+          <path d="M20 17v2a1 1 0 0 1-1 1h-2" />
+          <path d="M7 20H5a1 1 0 0 1-1-1v-2" />
+          <line x1="7" y1="9" x2="7" y2="15" />
+          <line x1="10.5" y1="8.5" x2="10.5" y2="15.5" />
+          <line x1="14" y1="9" x2="14" y2="15" />
+          <line x1="17" y1="8.5" x2="17" y2="15.5" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating Cart Button (Bottom Right) -->
+  <button id="openCartBtn" type="button" aria-label="Open cart" title="Cart" class="customer-only hidden fixed bottom-11 sm:bottom-8 right-4 z-40 grid h-12 w-12 place-items-center rounded-full bg-[#ee4d2d] hover:bg-[#c9381c] border border-white/25 text-white shadow-[0_12px_28px_rgba(0,0,0,0.45)] transition cursor-pointer">
+    <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="9" cy="20" r="1.5" />
+      <circle cx="17" cy="20" r="1.5" />
+      <path d="M3 4h2l2.2 11.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L22 7H6" />
+    </svg>
+    <span id="cartCountBadge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full bg-white text-[#ee4d2d] text-[10px] font-extrabold leading-[20px] text-center shadow">0</span>
+  </button>
+
+  <!-- Product Details Modal -->
+  <dialog id="detailModal" class="modal-shell">
+    <div class="rounded-2xl border border-[#2a3140] bg-[#151820] overflow-hidden shadow-2xl flex flex-col">
+      <div class="relative p-3.5 pb-0">
+        <div class="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#2a3140] bg-[#0c0e12]">
+          <img id="detailImg" src="" alt="" class="h-full w-full object-cover block" />
+          <button type="button" data-close="detailModal" class="absolute top-2.5 right-2.5 rounded-xl bg-[#0c0e12]/80 border border-white/15 px-2.5 py-1 text-xs font-bold text-white hover:bg-[#0c0e12] cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div class="p-4 flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div id="detailSku" class="text-[11px] font-mono font-bold text-[#ffb38a]"></div>
+            <h2 id="detailName" class="text-base font-extrabold text-white leading-snug"></h2>
+          </div>
+          <span id="detailStockBadge" class="shrink-0 rounded-lg border px-2 py-0.5 text-[10px] font-extrabold uppercase"></span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span id="detailPrice" class="text-xl font-extrabold text-[#ff7357]"></span>
+          <span id="detailMeta" class="text-xs text-[#9aa4b5]"></span>
+        </div>
+        <dl class="grid grid-cols-2 gap-2 rounded-xl border border-[#2a3140] bg-[#0c0e12]/70 p-3 text-xs">
+          <div>
+            <dt class="text-[#9aa4b5]">Category</dt>
+            <dd id="detailCategory" class="font-semibold text-white"></dd>
+          </div>
+          <div>
+            <dt class="text-[#9aa4b5]">Fitment</dt>
+            <dd id="detailFitment" class="font-semibold text-white"></dd>
+          </div>
+          <div>
+            <dt class="text-[#9aa4b5]">Stock / Min Alert</dt>
+            <dd id="detailStock" class="font-mono font-semibold text-white"></dd>
+          </div>
+          <div>
+            <dt class="text-[#9aa4b5]">Location</dt>
+            <dd id="detailRack" class="font-semibold text-white"></dd>
+          </div>
+        </dl>
+        <p id="detailNotes" class="text-xs text-[#9aa4b5] leading-relaxed"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- About Us Modal -->
+  <dialog id="aboutModal" class="modal-shell">
+    <div class="rounded-2xl border border-[#2a3140] bg-[#151820] p-4 flex flex-col gap-3.5 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#0c0e12] border border-[#ff4d2d]/60 text-[#ff5a2a] shadow-[0_0_16px_rgba(238,77,45,0.45)]">
+            <svg viewBox="0 0 30 26" class="h-5 w-6" fill="none" aria-hidden="true">
+              <!-- Aggressive barbed upward spear arrow -->
+              <path d="M8.5 23L6.5 17.5L8.5 15.5L10.5 17.5L8.5 23Z" fill="currentColor" />
+              <path d="M8.5 18V3.5M8.5 3.5L2.5 11.5L7.5 9.5L8.5 3.5ZM8.5 3.5L14.5 11.5L9.5 9.5L8.5 3.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              <!-- Slanted menacing checkered finish line -->
+              <g transform="skewX(-14) translate(6, 0)">
+                <rect x="13" y="4" width="3.2" height="3.2" fill="#ffffff" />
+                <rect x="19.4" y="4" width="3.2" height="3.2" fill="#ffffff" />
+                <rect x="16.2" y="7.2" width="3.2" height="3.2" fill="currentColor" />
+                <rect x="22.6" y="7.2" width="3.2" height="3.2" fill="currentColor" />
+                <rect x="13" y="10.4" width="3.2" height="3.2" fill="currentColor" />
+                <rect x="19.4" y="10.4" width="3.2" height="3.2" fill="currentColor" />
+                <rect x="16.2" y="13.6" width="3.2" height="3.2" fill="#ffffff" />
+                <rect x="22.6" y="13.6" width="3.2" height="3.2" fill="#ffffff" />
+                <rect x="13" y="16.8" width="3.2" height="3.2" fill="#ffffff" />
+                <rect x="19.4" y="16.8" width="3.2" height="3.2" fill="#ffffff" />
+              </g>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base font-extrabold text-white">About Uptech Razing</h2>
+            <p class="text-[11px] text-[#9aa4b5]">Morong, Rizal, Philippines</p>
+          </div>
+        </div>
+        <button type="button" data-close="aboutModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
+      </div>
+      <p class="text-center text-xs text-[#f5f7fa]/90 leading-relaxed">
+        Gear Up with Greatness🏁
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+        <a href="https://maps.app.goo.gl/jcR54onv1k9JTEgc8?g_st=ic" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 rounded-xl border border-[#2a3140] bg-[#0c0e12]/80 hover:border-[#ee4d2d]/60 px-3 py-2 font-semibold text-white transition">
+          <span>Google Maps</span>
+        </a>
+        <a href="tel:+639683047962" class="flex items-center justify-center gap-1.5 rounded-xl border border-[#2a3140] bg-[#0c0e12]/80 hover:border-[#ee4d2d]/60 px-3 py-2 font-semibold text-white transition">
+          <span>0968 304 7962</span>
+        </a>
+      </div>
+      <div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/60 p-2.5 flex flex-col gap-1.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-[#9aa4b5]">TEAM UPTECH RAZING SOCIAL MEDIA</span>
+        <div class="grid grid-cols-3 gap-1.5 text-xs">
+          <a href="https://www.facebook.com/share/1Jv5GjpwPy/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Team Uptech Razing on Facebook" title="Facebook" class="flex items-center justify-center rounded-lg border border-[#2a3140] bg-[#151820] hover:border-[#ee4d2d]/60 px-2.5 py-2 text-white transition">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true">
+              <path d="M13.5 22v-8.2h2.7l.4-3.2h-3.1V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.3v2.3H8v3.2h2.8V22h2.7z" />
+            </svg>
+          </a>
+          <a href="https://www.instagram.com/uptechrazing?bqrl=eHd2ZjZmOXkyYTd4" target="_blank" rel="noopener noreferrer" aria-label="Team Razing on Instagram" title="Instagram" class="flex items-center justify-center rounded-lg border border-[#2a3140] bg-[#151820] hover:border-[#ee4d2d]/60 px-2.5 py-2 text-white transition">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+            </svg>
+          </a>
+          <a href="https://www.tiktok.com/@teamuptechrazingph?_r=1&_t=ZS-9CcfmuykW2w" target="_blank" rel="noopener noreferrer" aria-label="Team Razing on TikTok" title="TikTok" class="flex items-center justify-center rounded-lg border border-[#2a3140] bg-[#151820] hover:border-[#ee4d2d]/60 px-2.5 py-2 text-white transition">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true">
+              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.04-.1z" />
+            </svg>
+          </a>
+        </div>
+      </div>
+      <div class="flex items-center justify-end">
+        <button type="button" data-close="aboutModal" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-4 py-2 text-xs font-extrabold text-white cursor-pointer">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Cart Modal -->
+  <dialog id="cartModal" class="modal-shell">
+    <div class="rounded-2xl border border-[#2a3140] bg-[#151820] p-4 flex flex-col gap-3.5 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Your Cart</h2>
+          <p class="text-[11px] text-[#9aa4b5]">Estimate of parts you plan to spend on</p>
+        </div>
+        <button type="button" data-close="cartModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <div id="cartItemsList" class="max-h-72 overflow-y-auto flex flex-col gap-2 pr-0.5"></div>
+
+      <div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/75 p-3 flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-[#9aa4b5]">Parts Total</span>
+          <span id="cartSubtotal" class="text-lg font-extrabold text-[#ff7357]">₱0</span>
+        </div>
+        <p class="text-[11px] text-amber-300/90 leading-snug">
+          Total amount is dependent on labor and motorcycle.
+        </p>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <button id="clearCartBtn" type="button" class="rounded-xl border border-[#2a3140] bg-transparent hover:bg-[#1e232e] px-3.5 py-2 text-xs font-bold text-[#9aa4b5] hover:text-white cursor-pointer">Clear Cart</button>
+        <button type="button" data-close="cartModal" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-4 py-2 text-xs font-extrabold text-white cursor-pointer">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- PIN Unlock Modal -->
+  <dialog id="pinModal" class="modal-shell">
+    <form id="pinForm" class="rounded-2xl border border-[#2a3140] bg-[#151820] p-4 flex flex-col gap-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold text-white">Mechanic PIN Unlock</h2>
+        <button type="button" data-close="pinModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-[#9aa4b5]">Enter the shop PIN (<strong class="text-white">0303</strong>) or use one-click demo unlock.</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN (0303)" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3.5 py-2.5 text-center text-base font-mono tracking-[0.35em] text-white focus:outline-none focus:border-[#ee4d2d]" />
+      <p id="pinError" class="text-xs text-[#ff7357] min-h-[1rem]"></p>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="demoUnlockBtn" type="button" class="rounded-xl border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-3 py-2 text-xs font-bold text-[#ffb38a] cursor-pointer">One-Click Demo Unlock</button>
+        <button type="submit" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-3 py-2 text-xs font-extrabold text-white cursor-pointer">Unlock Mechanic</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add / Edit SKU Modal -->
+  <dialog id="composerModal" class="modal-shell">
+    <form id="composerForm" class="rounded-2xl border border-[#2a3140] bg-[#151820] p-4 flex flex-col gap-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 id="composerTitle" class="text-base font-extrabold text-white">Add to Inventory</h2>
+        <button type="button" data-close="composerModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
+      </div>
+      <input id="editIdInput" type="hidden" />
+      <div class="grid grid-cols-2 gap-2.5">
+        <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
+          SKU Code
+          <input id="skuInput" type="text" required placeholder="UR-RCB-09" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white uppercase focus:outline-none focus:border-[#ee4d2d]" />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
+          Category
+          <input id="categoryInput" type="text" required value="" placeholder="Category" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white placeholder-white/60 uppercase focus:outline-none focus:border-[#ee4d2d]" />
+        </label>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
+          Brand Name
+          <input id="brandInput" type="text" value="" placeholder="Brand name" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white placeholder-white/60 uppercase focus:outline-none focus:border-[#ee4d2d]" />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
+          Part Name
+          <input id="nameInput" type="text" required value="" placeholder="Part name" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white placeholder-white/60 uppercase focus:outline-none focus:border-[#ee4d2d]" />
+        </label>
+      </div>
+      <div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/70 p-2.5 flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <label class="rounded-lg border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-3 py-1.5 text-xs font-bold text-[#ffb38a] cursor-pointer">
+            Add Photo
+            <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <span id="imagePreviewMeta" class="text-[11px] text-[#9aa4b5] truncate">Using auto SVG badge</span>
+        </div>
+        <img id="imagePreview" alt="SKU preview" class="hidden h-28 w-full rounded-lg object-cover border border-[#2a3140]" />
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
+          Price (₱)
+          <input id="priceInput" type="number" min="0" step="1" required class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-2.5 py-2 text-sm text-white focus:outline-none focus:border-[#ee4d2d]" />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
+          Stock Qty
+          <input id="stockInput" type="number" min="0" step="1" required class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-2.5 py-2 text-sm text-white focus:outline-none focus:border-[#ee4d2d]" />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
+          Min Alert
+          <input id="minStockInput" type="number" min="0" step="1" required class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-2.5 py-2 text-sm text-white focus:outline-none focus:border-[#ee4d2d]" />
+        </label>
+      </div>
+      <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
+        Fitment
+        <input id="fitmentInput" type="text" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white uppercase focus:outline-none focus:border-[#ee4d2d]" />
+      </label>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" data-close="composerModal" class="rounded-xl border border-[#2a3140] bg-transparent hover:bg-[#1e232e] px-3.5 py-2 text-xs font-bold text-white cursor-pointer">Cancel</button>
+        <button type="submit" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-4 py-2 text-xs font-extrabold text-white cursor-pointer">Save SKU</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Sync Modal -->
+  <dialog id="syncModal" class="modal-shell">
+    <div class="rounded-2xl border border-[#2a3140] bg-[#151820] p-4 flex flex-col gap-3.5 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Google Sheets Sync</h2>
+          <p class="text-[11px] text-[#9aa4b5]">Connect an Apps Script Web App to push &amp; pull inventory</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="sheetStatusBadge" role="status" aria-label="Not connected" title="Not connected" class="inline-block h-3 w-3 rounded-full border border-white/20 bg-neutral-500 transition-colors"></span>
+          <button type="button" data-close="syncModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <label class="sm:col-span-2 flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
+          Apps Script Web App URL
+          <input id="syncEndpointInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ee4d2d]" />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
+          Sheet / Tab
+          <input id="sheetTabInput" type="text" placeholder="Inventory" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ee4d2d]" />
+        </label>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button id="connectSheetBtn" type="button" class="rounded-xl border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-3 py-2 text-xs font-bold text-[#ffb38a] cursor-pointer">Connect</button>
+        <button id="pullRemoteBtn" type="button" class="rounded-xl border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-3 py-2 text-xs font-bold text-white cursor-pointer">Pull Sheet</button>
+        <button id="pushRemoteBtn" type="button" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-3 py-2 text-xs font-extrabold text-white cursor-pointer">Push Sheet</button>
+      </div>
+
+      <label class="flex items-center justify-between gap-3 rounded-xl border border-[#2a3140] bg-[#0c0e12]/70 px-3 py-2.5 text-xs cursor-pointer">
+        <div>
+          <div class="font-bold text-white">Auto Sync</div>
+          <div class="text-[11px] text-[#9aa4b5]">Push changes &amp; pull updates every 60s when connected</div>
+        </div>
+        <input id="autoSyncToggle" type="checkbox" class="h-4 w-4 accent-[#ee4d2d] cursor-pointer" />
+      </label>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="exportJsonBtn" type="button" class="rounded-xl border border-[#2a3140] bg-transparent hover:bg-[#1e232e] px-3 py-2 text-xs font-bold text-white cursor-pointer">Export JSON</button>
+        <label class="rounded-xl border border-[#2a3140] bg-transparent hover:bg-[#1e232e] px-3 py-2 text-xs font-bold text-white text-center cursor-pointer">
+          Import JSON Merge
+          <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+        </label>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <p id="syncStatus" class="text-xs text-[#64d2ff] min-h-[1.2em]"></p>
+        <button id="resetDemoBtn" type="button" class="text-[11px] text-[#9aa4b5] hover:text-[#ff7357] underline cursor-pointer">Reset Demo</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Barcode Scanner Modal -->
+  <dialog id="scanModal" class="modal-shell">
+    <div class="rounded-2xl border border-[#2a3140] bg-[#151820] p-4 flex flex-col gap-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Scan Barcode / SKU</h2>
+          <p class="text-[11px] text-[#9aa4b5]">Point camera or enter SKU code</p>
+        </div>
+        <button type="button" data-close="scanModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
+      </div>
+      <div class="relative aspect-video w-full overflow-hidden rounded-xl border border-[#2a3140] bg-[#0c0e12]">
+        <video id="scanVideo" autoplay playsinline muted class="h-full w-full object-cover"></video>
+        <div class="pointer-events-none absolute inset-x-8 top-1/2 h-0.5 -translate-y-1/2 bg-[#ee4d2d]"></div>
+      </div>
+      <p id="scanStatus" class="text-xs text-[#9aa4b5] min-h-[1.1em]">Ready</p>
+      <form id="manualScanForm" class="flex gap-2">
+        <input id="manualBarcodeInput" type="text" placeholder="Enter or scan SKU..." class="flex-1 rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-base font-mono text-white focus:outline-none focus:border-[#ee4d2d]" />
+        <button type="submit" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-3.5 py-2 text-xs font-extrabold text-white cursor-pointer">Find</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script>
+    const KEYS = {
+      items: "uptech_shopee_items_v1",
+      cart: "uptech_shopee_cart_v1",
+      remote: "uptech_shopee_remote_mirror_v1",
+      role: "uptech_shopee_role_v1",
+      pinEnabled: "uptech_shopee_pin_enabled_v1",
+      pinUnlocked: "uptech_shopee_pin_unlocked_v1",
+      syncUrl: "uptech_shopee_sync_url_v1",
+      sheetTab: "uptech_shopee_sheet_tab_v1",
+      sheetConnected: "uptech_shopee_sheet_connected_v1",
+      autoSync: "uptech_shopee_auto_sync_v1"
+    };
+    const SHOP_PIN = "0303";
+
+    const DEFAULT_ITEMS = [
+      { id: "sku-1", sku: "UR-PIR-01", brand: "PIRELLI", name: "DIABLO ROSSO CORSA II PAIR (90/80 & 110/70-17)", category: "TIRES & SHOCKS", price: 6850, stock: 3, minStock: 4, fitment: "UNDERBONE 17\"", rack: "RACK A1", rating: 4.9, likes: 92, notes: "CHECK DOT CODES.", accent: "#ee4d2d", updatedAt: 1766000100000 },
+      { id: "sku-2", sku: "UR-RCB-02", brand: "RCB", name: "DB SERIES REAR SHOCK ABSORBER (TWIN TUBE)", category: "TIRES & SHOCKS", price: 3950, stock: 6, minStock: 3, fitment: "RAIDER / SNIPER", rack: "RACK A3", rating: 4.8, likes: 76, notes: "PRELOAD WRENCH INCLUDED.", accent: "#ff7a00", updatedAt: 1766000200000 },
+      { id: "sku-3", sku: "UR-R15-03", brand: "SUZUKI", name: "RAIDER R150 FI CHAIN & SPROCKET KIT (428H-130L)", category: "RAIDER R150 FI", price: 1680, stock: 11, minStock: 4, fitment: "RAIDER R150 FI", rack: "RACK B1", rating: 4.9, likes: 118, notes: "14T/43T STEEL COMBO.", accent: "#ee4d2d", updatedAt: 1766000300000 },
+      { id: "sku-4", sku: "UR-HLM-04", brand: "MT HELMETS", name: "BRAKER SV DUAL-VISOR HELMET (MATTE CARBON)", category: "HELMETS", price: 5490, stock: 1, minStock: 2, fitment: "ECE 22.06", rack: "SHELF H2", rating: 4.9, likes: 88, notes: "LAST UNIT IN LARGE.", accent: "#ff9500", updatedAt: 1766000400000 },
+      { id: "sku-5", sku: "UR-SPK-05", brand: "NGK", name: "IRIDIUM IX SPARK PLUG (CR8EIX)", category: "SERVICE", price: 680, stock: 0, minStock: 6, fitment: "FI & CARB", rack: "DRAWER C1", rating: 5.0, likes: 154, notes: "PENDING DELIVERY.", accent: "#ee4d2d", updatedAt: 1766000500000 },
+      { id: "sku-6", sku: "UR-OIL-06", brand: "MOTUL", name: "7100 4T 10W-40 ESTER SYNTHETIC OIL (1L)", category: "SERVICE", price: 790, stock: 16, minStock: 6, fitment: "WET CLUTCH", rack: "RACK D1", rating: 5.0, likes: 201, notes: "FAST MOVER.", accent: "#ff7a00", updatedAt: 1766000600000 }
+    ];
+
+    function escapeXml(s = "") {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function makeSvgDataUri(title, subtitle, accent = "#ee4d2d") {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600"><rect width="800" height="600" fill="#12161f"/><text x="84" y="122" fill="${accent}" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="800" letter-spacing="3">UPTECH RAZING</text><text x="84" y="295" fill="#f5f7fa" font-family="Inter,Arial,sans-serif" font-size="48" font-weight="800">${escapeXml(title)}</text><text x="84" y="352" fill="#9aa4b5" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="600">${escapeXml(subtitle)}</text></svg>`;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    const state = {
+      items: loadJson(KEYS.items, JSON.parse(JSON.stringify(DEFAULT_ITEMS))),
+      cart: loadJson(KEYS.cart, []),
+      role: localStorage.getItem(KEYS.role) || "customer",
+      pinEnabled: localStorage.getItem(KEYS.pinEnabled) !== "false",
+      pinUnlocked: localStorage.getItem(KEYS.pinUnlocked) === "true",
+      search: "",
+      searchFocused: false,
+      syncUrl: localStorage.getItem(KEYS.syncUrl) || "",
+      sheetTab: localStorage.getItem(KEYS.sheetTab) || "Inventory",
+      sheetConnected: localStorage.getItem(KEYS.sheetConnected) === "true",
+      autoSync: localStorage.getItem(KEYS.autoSync) === "true"
+    };
+
+    function saveAll() {
+      try {
+        localStorage.setItem(KEYS.items, JSON.stringify(state.items));
+        localStorage.setItem(KEYS.cart, JSON.stringify(state.cart));
+        localStorage.setItem(KEYS.role, state.role);
+        localStorage.setItem(KEYS.pinEnabled, String(state.pinEnabled));
+        localStorage.setItem(KEYS.pinUnlocked, String(state.pinUnlocked));
+        localStorage.setItem(KEYS.syncUrl, state.syncUrl);
+        localStorage.setItem(KEYS.sheetTab, state.sheetTab);
+        localStorage.setItem(KEYS.sheetConnected, String(state.sheetConnected));
+        localStorage.setItem(KEYS.autoSync, String(state.autoSync));
+      } catch {}
+    }
+    // Sync & Backup (Google Sheets)
+    let autoSyncTimer = null;
+    let pushDebounceTimer = null;
+
+    function updateSheetBadge() {
+      const badge = document.getElementById("sheetStatusBadge");
+      if (!badge) return;
+      if (state.sheetConnected && state.syncUrl) {
+        const label = state.autoSync ? "Connected (Auto Sync On)" : "Connected";
+        badge.setAttribute("aria-label", label);
+        badge.setAttribute("title", label);
+        badge.className = "inline-block h-3 w-3 rounded-full border border-emerald-300/60 bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.65)] transition-colors";
+      } else {
+        badge.setAttribute("aria-label", "Not connected");
+        badge.setAttribute("title", "Not connected");
+        badge.className = "inline-block h-3 w-3 rounded-full border border-white/20 bg-neutral-500 transition-colors";
+      }
+    }
+
+    function buildSheetUrl(action) {
+      const url = new URL(state.syncUrl);
+      url.searchParams.set("action", action);
+      if (state.sheetTab) url.searchParams.set("sheet", state.sheetTab);
+      return url.toString();
+    }
+
+    function normalizeSheetItems(payload) {
+      const rows = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload?.items)
+          ? payload.items
+          : Array.isArray(payload?.data)
+            ? payload.data
+            : null;
+      if (!rows) return null;
+      return rows.map((row, idx) => ({
+        id: String(row.id || `sku-${idx + 1}`),
+        sku: String(row.sku || "").trim().toUpperCase() || `UR-${idx + 1}`,
+        brand: String(row.brand || "").trim().toUpperCase(),
+        name: String(row.name || "").trim().toUpperCase() || "UNTITLED PART",
+        category: String(row.category || "GENERAL").trim().toUpperCase(),
+        price: Math.max(0, Number(row.price || 0)),
+        stock: Math.max(0, Number(row.stock || 0)),
+        minStock: Math.max(0, Number(row.minStock ?? 2)),
+        fitment: String(row.fitment || "").trim().toUpperCase(),
+        rack: String(row.rack || "SHOP").trim().toUpperCase(),
+        rating: Number(row.rating || 4.9),
+        likes: Number(row.likes || 0),
+        notes: String(row.notes || "").trim().toUpperCase(),
+        imageUrl: typeof row.imageUrl === "string" ? row.imageUrl : "",
+        accent: row.accent || "#ee4d2d",
+        updatedAt: Number(row.updatedAt || Date.now())
+      }));
+    }
+
+    document.getElementById("openSyncBtn").addEventListener("click", () => {
+      document.getElementById("syncEndpointInput").value = state.syncUrl;
+      document.getElementById("sheetTabInput").value = state.sheetTab || "Inventory";
+      document.getElementById("autoSyncToggle").checked = Boolean(state.autoSync);
+      document.getElementById("syncStatus").textContent = "";
+      updateSheetBadge();
+      document.getElementById("syncModal").showModal();
+    });
+
+    document.getElementById("connectSheetBtn").addEventListener("click", async () => {
+      const url = document.getElementById("syncEndpointInput").value.trim();
+      const tab = document.getElementById("sheetTabInput").value.trim() || "Inventory";
+      state.syncUrl = url;
+      state.sheetTab = tab;
+
+      if (!url) {
+        state.sheetConnected = false;
+        saveAll();
+        updateSheetBadge();
+        document.getElementById("syncStatus").textContent = "Enter a Google Apps Script Web App URL.";
+        return;
+      }
+
+      document.getElementById("syncStatus").textContent = "Testing Google Sheet connection...";
+      try {
+        const res = await fetch(buildSheetUrl("ping"), { method: "GET" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        state.sheetConnected = true;
+        saveAll();
+        updateSheetBadge();
+        document.getElementById("syncStatus").textContent = `Connected to "${tab}".`;
+      } catch {
+        state.sheetConnected = false;
+        saveAll();
+        updateSheetBadge();
+        document.getElementById("syncStatus").textContent = "Could not reach Web App. Check URL & deployment access.";
+      }
+    });
+
+    document.getElementById("pushRemoteBtn").addEventListener("click", async () => {
+      state.syncUrl = document.getElementById("syncEndpointInput").value.trim();
+      state.sheetTab = document.getElementById("sheetTabInput").value.trim() || "Inventory";
+      localStorage.setItem(KEYS.remote, JSON.stringify(state.items));
+      saveAll();
+
+      if (!state.syncUrl) {
+        document.getElementById("syncStatus").textContent = `Saved ${state.items.length} SKUs to local mirror (no Sheet URL).`;
+        return;
+      }
+
+      document.getElementById("syncStatus").textContent = `Pushing ${state.items.length} SKUs to "${state.sheetTab}"...`;
+      try {
+        await fetch(buildSheetUrl("push"), {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "push",
+            sheet: state.sheetTab,
+            updatedAt: Date.now(),
+            items: state.items
+          })
+        });
+        state.sheetConnected = true;
+        saveAll();
+        updateSheetBadge();
+        document.getElementById("syncStatus").textContent = `Pushed ${state.items.length} SKUs to "${state.sheetTab}".`;
+      } catch {
+        document.getElementById("syncStatus").textContent = "Push failed. Saved to local mirror.";
+      }
+    });
+
+    document.getElementById("pullRemoteBtn").addEventListener("click", async () => {
+      await pullFromSheet(false);
+    });
+
+    async function pushToSheet(silent = false) {
+      localStorage.setItem(KEYS.remote, JSON.stringify(state.items));
+      saveAll();
+
+      if (!state.syncUrl) {
+        if (!silent) {
+          document.getElementById("syncStatus").textContent = `Saved ${state.items.length} SKUs to local mirror (no Sheet URL).`;
+        }
+        return;
+      }
+
+      if (!silent) {
+        document.getElementById("syncStatus").textContent = `Pushing ${state.items.length} SKUs to "${state.sheetTab}"...`;
+      }
+      try {
+        await fetch(buildSheetUrl("push"), {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "push",
+            sheet: state.sheetTab,
+            updatedAt: Date.now(),
+            items: state.items
+          })
+        });
+        state.sheetConnected = true;
+        saveAll();
+        updateSheetBadge();
+        if (!silent) {
+          document.getElementById("syncStatus").textContent = `Pushed ${state.items.length} SKUs to "${state.sheetTab}".`;
+        }
+      } catch {
+        if (!silent) {
+          document.getElementById("syncStatus").textContent = "Push failed. Saved to local mirror.";
+        }
+      }
+    }
+
+    async function pullFromSheet(silent = false) {
+      if (state.syncUrl) {
+        if (!silent) {
+          document.getElementById("syncStatus").textContent = `Pulling from "${state.sheetTab}"...`;
+        }
+        try {
+          const res = await fetch(buildSheetUrl("pull"), { method: "GET" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const parsed = normalizeSheetItems(data);
+          if (!parsed) throw new Error("Invalid sheet payload");
+          state.items = parsed;
+          state.sheetConnected = true;
+          localStorage.setItem(KEYS.remote, JSON.stringify(state.items));
+          saveAll();
+          updateSheetBadge();
+          applyRoleUI();
+          if (!silent) {
+            document.getElementById("syncStatus").textContent = `Pulled ${parsed.length} SKUs from "${state.sheetTab}".`;
+          }
+          return;
+        } catch {
+          if (!silent) {
+            document.getElementById("syncStatus").textContent = "Sheet pull failed; checking local mirror...";
+          }
+        }
+      }
+
+      const remote = loadJson(KEYS.remote, null);
+      if (!Array.isArray(remote)) {
+        if (!silent) {
+          document.getElementById("syncStatus").textContent = "No Google Sheet response or local mirror found.";
+        }
+        return;
+      }
+      state.items = remote;
+      saveAll();
+      applyRoleUI();
+      if (!silent) {
+        document.getElementById("syncStatus").textContent = `Pulled ${remote.length} SKUs from local mirror.`;
+      }
+    }
+
+    function scheduleAutoPush() {
+      if (!state.autoSync || !state.syncUrl) return;
+      clearTimeout(pushDebounceTimer);
+      pushDebounceTimer = setTimeout(() => {
+        pushToSheet(true);
+      }, 1500);
+    }
+
+    function configureAutoSync() {
+      clearInterval(autoSyncTimer);
+      autoSyncTimer = null;
+      if (state.autoSync && state.syncUrl) {
+        autoSyncTimer = setInterval(() => {
+          pullFromSheet(true);
+        }, 60000);
+      }
+      updateSheetBadge();
+    }
+
+    document.getElementById("autoSyncToggle").addEventListener("change", e => {
+      state.autoSync = Boolean(e.target.checked);
+      state.syncUrl = document.getElementById("syncEndpointInput").value.trim() || state.syncUrl;
+      state.sheetTab = document.getElementById("sheetTabInput").value.trim() || state.sheetTab || "Inventory";
+      saveAll();
+      configureAutoSync();
+      document.getElementById("syncStatus").textContent = state.autoSync
+        ? (state.syncUrl ? "Auto Sync enabled." : "Auto Sync enabled (add a Sheet URL to sync remotely).")
+        : "Auto Sync paused.";
+    });
+
+    function formatPeso(n) {
+      return "₱" + Number(n || 0).toLocaleString("en-PH");
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      const label = document.getElementById("toastMessage");
+      if (!banner || !label) return;
+      label.textContent = msg;
+      banner.classList.remove("hidden");
+    }
+
+    function isMechanicUnlocked() {
+      return !state.pinEnabled || state.pinUnlocked;
+    }
+
+    function requestMechanicMode() {
+      if (isMechanicUnlocked()) {
+        state.role = "mechanic";
+        saveAll();
+        applyRoleUI();
+        return;
+      }
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinError").textContent = "";
+      document.getElementById("pinModal").showModal();
+    }
+
+    function applyRoleUI() {
+      const mechActive = state.role === "mechanic" && isMechanicUnlocked();
+      document.querySelectorAll(".mechanic-only").forEach(el => {
+        el.classList.toggle("hidden", !mechActive);
+      });
+      document.querySelectorAll(".customer-only").forEach(el => {
+        el.classList.toggle("hidden", mechActive);
+      });
+
+      const toggleBtn = document.getElementById("modeToggleBtn");
+      if (toggleBtn) {
+        toggleBtn.textContent = mechActive ? "M" : "C";
+        toggleBtn.setAttribute("aria-pressed", String(mechActive));
+        toggleBtn.setAttribute("title", mechActive ? "Mechanic mode (click for Customer)" : "Customer mode (click for Mechanic)");
+      }
+
+      updateSheetBadge();
+      renderKPIs();
+      updateCartBadge();
+      renderGrid();
+    }
+
+    function getCartCount() {
+      return state.cart.reduce((sum, entry) => sum + Math.max(0, Number(entry.qty || 0)), 0);
+    }
+
+    function updateCartBadge() {
+      const mechActive = state.role === "mechanic" && isMechanicUnlocked();
+      const btn = document.getElementById("openCartBtn");
+      const badge = document.getElementById("cartCountBadge");
+      const count = getCartCount();
+      if (btn) btn.classList.toggle("hidden", mechActive || count <= 0);
+      if (!badge) return;
+      badge.textContent = String(count);
+      badge.classList.toggle("hidden", count <= 0);
+    }
+
+    function addToCart(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+      const maxStock = Math.max(0, Number(item.stock || 0));
+      if (maxStock <= 0) {
+        showToast(`${item.sku} is currently out of stock.`);
+        return;
+      }
+      const existing = state.cart.find(c => c.id === itemId);
+      if (existing) {
+        if (existing.qty >= maxStock) {
+          showToast(`Max available stock (${maxStock}) reached for ${item.sku}.`);
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        state.cart.push({ id: itemId, qty: 1 });
+      }
+      saveAll();
+      updateCartBadge();
+      showToast(`Added ${item.sku} to cart.`);
+    }
+
+    function renderCartModal() {
+      const list = document.getElementById("cartItemsList");
+      const subtotalEl = document.getElementById("cartSubtotal");
+      if (!list || !subtotalEl) return;
+
+      // Prune deleted SKUs
+      const validIds = new Set(state.items.map(i => i.id));
+      state.cart = state.cart.filter(entry => validIds.has(entry.id));
+
+      if (!state.cart.length) {
+        list.innerHTML = `<div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/60 p-5 text-center text-xs text-[#9aa4b5]">Your cart is empty.</div>`;
+        subtotalEl.textContent = formatPeso(0);
+        updateCartBadge();
+        return;
+      }
+
+      let subtotal = 0;
+      list.innerHTML = state.cart.map(entry => {
+        const item = state.items.find(i => i.id === entry.id);
+        if (!item) return "";
+        const qty = Math.max(1, Number(entry.qty || 1));
+        const lineTotal = Number(item.price || 0) * qty;
+        subtotal += lineTotal;
+        const label = [item.brand, item.name].filter(Boolean).join(" ").toUpperCase();
+        return `
+          <div data-cart-id="${item.id}" class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/70 p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] font-mono font-bold text-[#ffb38a]">${escapeXml(String(item.sku || "").toUpperCase())}</div>
+              <div class="text-xs font-bold text-white truncate">${escapeXml(label)}</div>
+              <div class="text-[11px] text-[#9aa4b5]">${formatPeso(item.price)} EACH · <span class="text-[#ff7357] font-semibold">${formatPeso(lineTotal)}</span></div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-cart-action="dec" class="rounded-lg border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-2 py-1 text-xs font-bold text-white cursor-pointer">-</button>
+              <span class="min-w-[20px] text-center text-xs font-mono font-bold text-white">${qty}</span>
+              <button type="button" data-cart-action="inc" class="rounded-lg border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-2 py-1 text-xs font-bold text-white cursor-pointer">+</button>
+              <button type="button" data-cart-action="remove" class="rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 px-2 py-1 text-[11px] font-bold text-red-300 cursor-pointer">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      subtotalEl.textContent = formatPeso(subtotal);
+      saveAll();
+      updateCartBadge();
+    }
+
+    function renderKPIs() {
+      const strip = document.getElementById("kpiStrip");
+      if (!strip) return;
+      const totalSkus = state.items.length;
+      const lowStock = state.items.filter(i => {
+        const stock = Number(i.stock || 0);
+        const minStock = Number(i.minStock ?? 2);
+        return stock > 0 && stock <= minStock;
+      }).length;
+      const outStock = state.items.filter(i => Number(i.stock || 0) <= 0).length;
+      strip.innerHTML = `
+        <div class="rounded-xl border border-[#2a3140] bg-[#151820] px-3 py-1.5 text-xs">
+          <span class="text-[#9aa4b5]">SKUs:</span> <strong class="text-white font-mono">${totalSkus}</strong>
+        </div>
+        <div class="rounded-xl border border-[#2a3140] bg-[#151820] px-3 py-1.5 text-xs">
+          <span class="text-[#9aa4b5]">Low:</span> <strong class="text-amber-300 font-mono">${lowStock}</strong>
+        </div>
+        <div class="rounded-xl border border-[#2a3140] bg-[#151820] px-3 py-1.5 text-xs">
+          <span class="text-[#9aa4b5]">Out:</span> <strong class="text-red-300 font-mono">${outStock}</strong>
+        </div>
+      `;
+    }
+
+    let pendingPhotoDataUrl = "";
+
+    function openAddComposer(prefillSku = "") {
+      document.getElementById("composerTitle").textContent = "Add to Inventory";
+      document.getElementById("editIdInput").value = "";
+      document.getElementById("skuInput").value = prefillSku.toUpperCase();
+      document.getElementById("categoryInput").value = "";
+      document.getElementById("brandInput").value = "";
+      document.getElementById("nameInput").value = "";
+      document.getElementById("priceInput").value = "0";
+      document.getElementById("stockInput").value = "1";
+      document.getElementById("minStockInput").value = "2";
+      document.getElementById("fitmentInput").value = "";
+      pendingPhotoDataUrl = "";
+      document.getElementById("imageFileInput").value = "";
+      document.getElementById("imagePreview").classList.add("hidden");
+      document.getElementById("imagePreviewMeta").textContent = "Using auto SVG badge";
+      document.getElementById("composerModal").showModal();
+    }
+
+    function updateSearchButtons() {
+      const clearBtn = document.getElementById("clearSearchBtn");
+      const goBtn = document.getElementById("searchGoBtn");
+      const hasText = Boolean(state.search.trim());
+      if (clearBtn) clearBtn.classList.toggle("hidden", !hasText);
+      if (goBtn) goBtn.classList.toggle("hidden", !(state.searchFocused && hasText));
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("productGrid");
+      if (!grid) return;
+
+      const q = state.search.trim().toLowerCase();
+      const filtered = q
+        ? state.items.filter(item =>
+            String(item.sku || "").toLowerCase().includes(q) ||
+            String(item.name || "").toLowerCase().includes(q) ||
+            String(item.category || "").toLowerCase().includes(q) ||
+            String(item.fitment || "").toLowerCase().includes(q)
+          )
+        : state.items;
+
+      const mechActive = state.role === "mechanic" && isMechanicUnlocked();
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-2xl border border-[#2a3140] bg-[#151820] p-8 text-center flex flex-col items-center gap-3">
+            <p class="text-sm font-bold text-white">No matching parts found</p>
+            <p class="text-xs text-[#9aa4b5]">Try a different SKU, part name, or fitment keyword.</p>
+            ${mechActive ? `<button id="emptyAddBtn" type="button" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-4 py-2 text-xs font-extrabold text-white cursor-pointer">Add to Inventory</button>` : ""}
+          </div>
+        `;
+        document.getElementById("emptyAddBtn")?.addEventListener("click", () => openAddComposer(state.search.trim().toUpperCase()));
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const stock = Number(item.stock || 0);
+        const minStock = Number(item.minStock ?? 2);
+        const stockBadge = stock <= 0
+          ? `<span class="rounded-md border border-red-500/40 bg-red-500/15 px-2 py-0.5 text-[10px] font-bold text-red-300">Out</span>`
+          : stock <= minStock
+            ? `<span class="rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-300">Low: ${stock}</span>`
+            : `<span class="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">Stock: ${stock}</span>`;
+
+        const fallback = makeSvgDataUri(item.sku, item.category, item.accent || "#ee4d2d");
+        const imgSrc = item.imageUrl || fallback;
+        const titleText = [item.brand, item.name].filter(Boolean).join(" ").toUpperCase();
+
+        return `
+          <article data-id="${item.id}" class="group rounded-2xl border border-[#2a3140] bg-[#151820] hover:border-[#ee4d2d]/60 overflow-hidden flex flex-col transition cursor-pointer">
+            <div class="relative aspect-[16/10] w-full overflow-hidden bg-[#0c0e12] border-b border-[#2a3140]">
+              <img src="${imgSrc}" alt="${escapeXml(titleText)}" class="h-full w-full object-cover block" />
+              <div class="absolute top-2.5 left-2.5 rounded-lg bg-[#0c0e12]/85 border border-white/15 px-2 py-0.5 text-[10px] font-mono font-bold text-[#ffb38a]">
+                ${escapeXml(String(item.sku || "").toUpperCase())}
+              </div>
+              <div class="absolute top-2.5 right-2.5">
+                ${stockBadge}
+              </div>
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+              <div class="flex flex-col gap-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#9aa4b5]">${escapeXml(String(item.category || "GENERAL").toUpperCase())}</span>
+                <h2 class="text-sm font-extrabold text-white leading-snug line-clamp-2 uppercase">${escapeXml(titleText)}</h2>
+                <p class="text-[11px] text-[#9aa4b5] truncate uppercase">${escapeXml(String(item.fitment || "UNIVERSAL").toUpperCase())}</p>
+              </div>
+              <div class="absolute top-2.5 right-2.5">
+                ${stockBadge}
+              </div>
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+              <div class="flex flex-col gap-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#9aa4b5]">${escapeXml(item.category || "General")}</span>
+                <h2 class="text-sm font-extrabold text-white leading-snug line-clamp-2">${escapeXml(item.name)}</h2>
+                <p class="text-[11px] text-[#9aa4b5] truncate">${escapeXml(item.fitment || "Universal")}</p>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1 border-t border-[#2a3140]/70">
+                <span class="text-base font-extrabold text-[#ff7357]">${formatPeso(item.price)}</span>
+                <div class="flex items-center gap-1.5">
+                  ${!mechActive ? `
+                  <button type="button" data-action="add-cart" aria-label="Add ${escapeXml(item.sku)} to cart" title="${stock <= 0 ? "Out of stock" : "Add to cart"}" ${stock <= 0 ? "disabled" : ""} class="grid h-8 w-8 place-items-center rounded-lg bg-[#ee4d2d] hover:bg-[#c9381c] disabled:opacity-40 disabled:cursor-not-allowed text-white transition cursor-pointer">
+                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="9" cy="20" r="1.5" />
+                      <circle cx="17" cy="20" r="1.5" />
+                      <path d="M3 4h2l2.2 11.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L22 7H6" />
+                    </svg>
+                  </button>` : ""}
+                  <div class="mechanic-only ${mechActive ? "flex" : "hidden"} items-center gap-1">
+                    <button type="button" data-action="dec" class="rounded-lg border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-2 py-1 text-xs font-bold text-white cursor-pointer">-</button>
+                    <button type="button" data-action="inc" class="rounded-lg border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-2 py-1 text-xs font-bold text-white cursor-pointer">+</button>
+                    <button type="button" data-action="edit" class="rounded-lg border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-2 py-1 text-[11px] font-bold text-[#ffb38a] cursor-pointer">Edit</button>
+                    <button type="button" data-action="remove" class="rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 px-2 py-1 text-[11px] font-bold text-red-300 cursor-pointer">Del</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Header & Mode listeners
+    document.getElementById("openAboutBtn").addEventListener("click", () => {
+      document.getElementById("aboutModal").showModal();
+    });
+
+    document.getElementById("modeToggleBtn").addEventListener("click", () => {
+      const mechActive = state.role === "mechanic" && isMechanicUnlocked();
+      if (mechActive) {
+        state.role = "customer";
+        saveAll();
+        applyRoleUI();
+      } else {
+        requestMechanicMode();
+      }
+    });
+
+    document.getElementById("demoUnlockBtn").addEventListener("click", () => {
+      state.pinUnlocked = true;
+      state.role = "mechanic";
+      saveAll();
+      document.getElementById("pinModal").close();
+      applyRoleUI();
+      showToast("Mechanic mode unlocked.");
+    });
+
+    document.getElementById("pinForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === SHOP_PIN) {
+        state.pinUnlocked = true;
+        state.role = "mechanic";
+        saveAll();
+        document.getElementById("pinModal").close();
+        applyRoleUI();
+        showToast("Mechanic mode unlocked.");
+      } else {
+        document.getElementById("pinError").textContent = "Invalid PIN. Try 0303.";
+      }
+    });
+
+    // Search listeners
+    const searchInput = document.getElementById("searchInput");
+    searchInput.addEventListener("input", () => {
+      state.search = searchInput.value;
+      updateSearchButtons();
+      renderGrid();
+    });
+    searchInput.addEventListener("focus", () => {
+      state.searchFocused = true;
+      updateSearchButtons();
+    });
+    searchInput.addEventListener("blur", () => {
+      setTimeout(() => {
+        state.searchFocused = false;
+        updateSearchButtons();
+      }, 120);
+    });
+
+    document.getElementById("clearSearchBtn").addEventListener("click", () => {
+      searchInput.value = "";
+      state.search = "";
+      updateSearchButtons();
+      renderGrid();
+    });
+
+    document.getElementById("searchGoBtn").addEventListener("click", () => {
+      state.search = searchInput.value;
+      renderGrid();
+    });
+
+    // Composer photo & submit listeners
+    document.getElementById("imageFileInput").addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingPhotoDataUrl = String(reader.result || "");
+        const img = document.getElementById("imagePreview");
+        img.src = pendingPhotoDataUrl;
+        img.classList.remove("hidden");
+        document.getElementById("imagePreviewMeta").textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("composerForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const mechActive = state.role === "mechanic" && isMechanicUnlocked();
+
+      const editId = document.getElementById("editIdInput").value.trim();
+      const sku = document.getElementById("skuInput").value.trim().toUpperCase();
+      const category = (document.getElementById("categoryInput").value.trim() || "GENERAL").toUpperCase();
+      const brand = document.getElementById("brandInput").value.trim().toUpperCase();
+      const name = document.getElementById("nameInput").value.trim().toUpperCase();
+      const price = Math.max(0, Number(document.getElementById("priceInput").value || 0));
+      const stock = Math.max(0, Number(document.getElementById("stockInput").value || 0));
+      const minStock = Math.max(0, Number(document.getElementById("minStockInput").value || 0));
+      const fitment = document.getElementById("fitmentInput").value.trim().toUpperCase();
+
+      if (!sku || !name) return;
+
+      if (editId) {
+        if (!mechActive) return;
+        const existing = state.items.find(i => i.id === editId);
+        if (existing) {
+          Object.assign(existing, { sku, category, brand, name, price, stock, minStock, fitment, updatedAt: Date.now() });
+          if (pendingPhotoDataUrl) existing.imageUrl = pendingPhotoDataUrl;
+          showToast(`Updated ${sku}.`);
+        }
+      } else {
+        state.items.unshift({
+          id: "sku-" + Date.now(),
+          sku, category, brand, name, price, stock, minStock, fitment,
+          rack: "SHOP", rating: 5.0, likes: 0, notes: "",
+          imageUrl: pendingPhotoDataUrl || "",
+          accent: "#ee4d2d",
+          updatedAt: Date.now()
+        });
+        showToast(`Added ${sku} to inventory.`);
+      }
+
+      saveAll();
+      scheduleAutoPush();
+      document.getElementById("composerModal").close();
+      applyRoleUI();
+    });
+
+    // Product Grid delegation
+    function openProductDetail(item) {
+      const stock = Number(item.stock || 0);
+      const minStock = Number(item.minStock ?? 2);
+      const badge = stock <= 0
+        ? { text: "Out of Stock", cls: "bg-red-500/20 text-red-300 border-red-500/40" }
+        : stock <= minStock
+          ? { text: `Low (${stock})`, cls: "bg-amber-500/20 text-amber-300 border-amber-500/40" }
+          : { text: `In Stock (${stock})`, cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" };
+
+      const fallback = makeSvgDataUri(item.sku, item.category, item.accent || "#ee4d2d");
+      const img = document.getElementById("detailImg");
+      const titleText = [item.brand, item.name].filter(Boolean).join(" ").toUpperCase();
+      img.src = item.imageUrl || fallback;
+      img.alt = titleText;
+
+      document.getElementById("detailSku").textContent = String(item.sku || "").toUpperCase();
+      document.getElementById("detailName").textContent = titleText;
+      const badgeEl = document.getElementById("detailStockBadge");
+      badgeEl.textContent = badge.text;
+      badgeEl.className = `shrink-0 rounded-lg border px-2 py-0.5 text-[10px] font-extrabold uppercase ${badge.cls}`;
+      document.getElementById("detailPrice").textContent = formatPeso(item.price);
+      document.getElementById("detailMeta").textContent = `★ ${Number(item.rating || 4.9).toFixed(1)}`;
+      document.getElementById("detailCategory").textContent = String(item.category || "GENERAL").toUpperCase();
+      document.getElementById("detailFitment").textContent = String(item.fitment || "UNIVERSAL").toUpperCase();
+      document.getElementById("detailStock").textContent = `${stock} / MIN ${minStock}`;
+      document.getElementById("detailRack").textContent = String(item.rack || "SHOP").toUpperCase();
+      document.getElementById("detailNotes").textContent = String(item.notes || "NO EXTRA NOTES.").toUpperCase();
+
+      document.getElementById("detailModal").showModal();
+    }
+
+    document.getElementById("productGrid").addEventListener("click", e => {
+      const btn = e.target.closest("[data-action]");
+      const card = e.target.closest("[data-id]");
+      const item = state.items.find(i => i.id === card?.dataset.id);
+      if (!item) return;
+
+      if (!btn) {
+        openProductDetail(item);
+        return;
+      }
+
+      const action = btn.dataset.action;
+      if (action === "add-cart") {
+        addToCart(item.id);
+      } else if (action === "inc" || action === "dec") {
+        if (!isMechanicUnlocked()) {
+          requestMechanicMode();
+          return;
+        }
+        const delta = action === "inc" ? 1 : -1;
+        item.stock = Math.max(0, Number(item.stock || 0) + delta);
+        item.updatedAt = Date.now();
+        saveAll();
+        scheduleAutoPush();
+        applyRoleUI();
+      } else if (action === "edit") {
+        if (!isMechanicUnlocked()) {
+          requestMechanicMode();
+          return;
+        }
+        document.getElementById("composerTitle").textContent = "Edit SKU";
+        document.getElementById("editIdInput").value = item.id;
+        document.getElementById("skuInput").value = String(item.sku || "").toUpperCase();
+        document.getElementById("categoryInput").value = String(item.category || "GENERAL").toUpperCase();
+        document.getElementById("brandInput").value = String(item.brand || "").toUpperCase();
+        document.getElementById("nameInput").value = String(item.name || "").toUpperCase();
+        document.getElementById("priceInput").value = String(item.price || 0);
+        document.getElementById("stockInput").value = String(item.stock || 0);
+        document.getElementById("minStockInput").value = String(item.minStock ?? 2);
+        document.getElementById("fitmentInput").value = String(item.fitment || "").toUpperCase();
+        pendingPhotoDataUrl = "";
+        document.getElementById("imageFileInput").value = "";
+        document.getElementById("imagePreview").classList.add("hidden");
+        document.getElementById("imagePreviewMeta").textContent = item.imageUrl ? "Photo saved" : "Using auto SVG badge";
+        document.getElementById("composerModal").showModal();
+      } else if (action === "remove") {
+        if (!isMechanicUnlocked()) {
+          requestMechanicMode();
+          return;
+        }
+        state.items = state.items.filter(i => i.id !== item.id);
+        state.cart = state.cart.filter(c => c.id !== item.id);
+        saveAll();
+        scheduleAutoPush();
+        applyRoleUI();
+        showToast(`Removed ${item.sku}.`);
+      }
+    });
+
+    document.getElementById("openCartBtn").addEventListener("click", () => {
+      renderCartModal();
+      document.getElementById("cartModal").showModal();
+    });
+
+    document.getElementById("clearCartBtn").addEventListener("click", () => {
+      state.cart = [];
+      saveAll();
+      renderCartModal();
+    });
+
+    document.getElementById("cartItemsList").addEventListener("click", e => {
+      const btn = e.target.closest("[data-cart-action]");
+      const row = e.target.closest("[data-cart-id]");
+      if (!btn || !row) return;
+      const id = row.dataset.cartId;
+      const entry = state.cart.find(c => c.id === id);
+      const item = state.items.find(i => i.id === id);
+      if (!entry) return;
+
+      const action = btn.dataset.cartAction;
+      if (action === "inc") {
+        const maxStock = Math.max(0, Number(item?.stock || 0));
+        if (entry.qty < maxStock) entry.qty += 1;
+        else showToast(`Max available stock (${maxStock}) reached.`);
+      } else if (action === "dec") {
+        entry.qty -= 1;
+        if (entry.qty <= 0) state.cart = state.cart.filter(c => c.id !== id);
+      } else if (action === "remove") {
+        state.cart = state.cart.filter(c => c.id !== id);
+      }
+      saveAll();
+      renderCartModal();
+    });
+
+    // Sync & Backup
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.items, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "uptech-inventory.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "[]"));
+          if (Array.isArray(parsed)) {
+            state.items = parsed;
+            saveAll();
+            applyRoleUI();
+            document.getElementById("syncStatus").textContent = `Imported ${parsed.length} SKUs.`;
+          }
+        } catch {
+          document.getElementById("syncStatus").textContent = "Invalid JSON file.";
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      state.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      saveAll();
+      applyRoleUI();
+      document.getElementById("syncStatus").textContent = "Demo inventory restored.";
+    });
+
+    // Scanner
+    let scanStream = null;
+    let scanRaf = 0;
+
+    function stopScanner() {
+      if (scanRaf) cancelAnimationFrame(scanRaf);
+      scanRaf = 0;
+      if (scanStream) {
+        scanStream.getTracks().forEach(t => t.stop());
+        scanStream = null;
+      }
+    }
+
+    async function startScanner() {
+      stopScanner();
+      const video = document.getElementById("scanVideo");
+      const status = document.getElementById("scanStatus");
+      if (!navigator.mediaDevices?.getUserMedia) {
+        status.textContent = "Camera unavailable. Enter SKU below.";
+        return;
+      }
+      try {
+        scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+        video.srcObject = scanStream;
+        await video.play();
+        if ("BarcodeDetector" in window) {
+          const detector = new BarcodeDetector({ formats: ["qr_code", "ean_13", "code_128", "upc_a"] });
+          status.textContent = "Scanning...";
+          const tick = async () => {
+            if (!scanStream) return;
+            try {
+              const codes = await detector.detect(video);
+              if (codes?.[0]?.rawValue) {
+                const code = codes[0].rawValue.trim();
+                searchInput.value = code;
+                state.search = code;
+                updateSearchButtons();
+                renderGrid();
+                document.getElementById("scanModal").close();
+                return;
+              }
+            } catch {}
+            scanRaf = requestAnimationFrame(tick);
+          };
+          scanRaf = requestAnimationFrame(tick);
+        } else {
+          status.textContent = "Enter SKU below.";
+        }
+      } catch {
+        status.textContent = "Camera blocked. Enter SKU below.";
+      }
+    }
+
+    document.getElementById("openScanBtn").addEventListener("click", () => {
+      document.getElementById("manualBarcodeInput").value = "";
+      document.getElementById("scanModal").showModal();
+      startScanner();
+    });
+
+    document.getElementById("manualScanForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const code = document.getElementById("manualBarcodeInput").value.trim();
+      searchInput.value = code;
+      state.search = code;
+      updateSearchButtons();
+      renderGrid();
+      document.getElementById("scanModal").close();
+    });
+
+    // Modal close buttons
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.close;
+        if (id === "scanModal") stopScanner();
+        document.getElementById(id)?.close();
+      });
+    });
+
+    document.getElementById("scanModal").addEventListener("close", stopScanner);
+    document.getElementById("toastDismiss").addEventListener("click", () => document.getElementById("toastBanner").classList.add("hidden"));
+
+    // Boot
+    applyRoleUI();
+    updateSearchButtons();
+    configureAutoSync();
+  </script>
+</body>
+</html>
