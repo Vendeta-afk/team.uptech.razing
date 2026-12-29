@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Uptech Razing — Moto Parts Inventory</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -38,9 +39,10 @@
     dialog.modal-shell {
       border: none;
       background: transparent;
-      padding: 1rem;
-      max-width: 31rem;
+      padding: 0.75rem;
+      max-width: min(31rem, 96vw);
       width: 100%;
+      max-height: 92dvh;
       margin: auto;
     }
 
@@ -66,25 +68,13 @@
     }
 
     @keyframes modalPopIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px) scale(0.97);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     @keyframes modalPopOut {
-      from {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-      to {
-        opacity: 0;
-        transform: translateY(8px) scale(0.97);
-      }
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(8px) scale(0.97); }
     }
 
     @keyframes fadeIn {
@@ -98,25 +88,13 @@
     }
 
     @keyframes cardFadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     @keyframes toastSlideIn {
-      from {
-        opacity: 0;
-        transform: translateY(-6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     button, a {
@@ -161,9 +139,12 @@
       }
     }
 
-    /* Prevent mobile browsers from zooming in when focusing inputs */
     input, select, textarea {
-      font-size: 16px;
+      font-size: 16px !important;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
     }
 
     .liquid-glass-notch {
@@ -183,37 +164,37 @@
   <header class="shopee-header sticky top-0 z-30 border-b border-[#2a3140]/80 shadow-lg backdrop-blur-md">
     <div class="mx-auto max-w-6xl px-3 sm:px-5 py-2.5 flex flex-col gap-2.5">
       <div class="flex items-center justify-between gap-2">
-        <button id="openAboutBtn" type="button" aria-label="About Uptech Razing" class="flex items-center gap-2.5 min-w-0 text-left rounded-xl hover:bg-black/15 pr-2 py-0.5 transition cursor-pointer">
-          <div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#0c0e12]/90 border border-[#ff4d2d]/60 text-[#ff5a2a] shadow-[0_0_14px_rgba(238,77,45,0.45)]">
-            <svg viewBox="0 0 30 26" class="h-5 w-6" fill="none" aria-hidden="true">
-              <!-- Aggressive barbed upward spear arrow -->
-              <path d="M8.5 23L6.5 17.5L8.5 15.5L10.5 17.5L8.5 23Z" fill="currentColor" />
-              <path d="M8.5 18V3.5M8.5 3.5L2.5 11.5L7.5 9.5L8.5 3.5ZM8.5 3.5L14.5 11.5L9.5 9.5L8.5 3.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
-              <!-- Slanted menacing checkered finish line -->
-              <g transform="skewX(-14) translate(6, 0)">
-                <rect x="13" y="4" width="3.2" height="3.2" fill="#ffffff" />
-                <rect x="19.4" y="4" width="3.2" height="3.2" fill="#ffffff" />
-                <rect x="16.2" y="7.2" width="3.2" height="3.2" fill="currentColor" />
-                <rect x="22.6" y="7.2" width="3.2" height="3.2" fill="currentColor" />
-                <rect x="13" y="10.4" width="3.2" height="3.2" fill="currentColor" />
-                <rect x="19.4" y="10.4" width="3.2" height="3.2" fill="currentColor" />
-                <rect x="16.2" y="13.6" width="3.2" height="3.2" fill="#ffffff" />
-                <rect x="22.6" y="13.6" width="3.2" height="3.2" fill="#ffffff" />
-                <rect x="13" y="16.8" width="3.2" height="3.2" fill="#ffffff" />
-                <rect x="19.4" y="16.8" width="3.2" height="3.2" fill="#ffffff" />
-              </g>
-            </svg>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Uptech Razing</h1>
-              <span class="hidden sm:inline-flex rounded bg-black/35 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-orange-200">
-                Gear Up Your Ride!
-              </span>
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="openAboutBtn" type="button" aria-label="About Uptech Razing" class="flex items-center gap-2.5 min-w-0 text-left rounded-xl hover:bg-black/15 pr-2 py-0.5 transition cursor-pointer">
+            <div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#0c0e12]/90 border border-[#ff4d2d]/60 text-[#ff5a2a] shadow-[0_0_14px_rgba(238,77,45,0.45)]">
+              <svg viewBox="0 0 30 26" class="h-5 w-6" fill="none" aria-hidden="true">
+                <path d="M8.5 23L6.5 17.5L8.5 15.5L10.5 17.5L8.5 23Z" fill="currentColor" />
+                <path d="M8.5 18V3.5M8.5 3.5L2.5 11.5L7.5 9.5L8.5 3.5ZM8.5 3.5L14.5 11.5L9.5 9.5L8.5 3.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                <g transform="skewX(-14) translate(6, 0)">
+                  <rect x="13" y="4" width="3.2" height="3.2" fill="#ffffff" />
+                  <rect x="19.4" y="4" width="3.2" height="3.2" fill="#ffffff" />
+                  <rect x="16.2" y="7.2" width="3.2" height="3.2" fill="currentColor" />
+                  <rect x="22.6" y="7.2" width="3.2" height="3.2" fill="currentColor" />
+                  <rect x="13" y="10.4" width="3.2" height="3.2" fill="currentColor" />
+                  <rect x="19.4" y="10.4" width="3.2" height="3.2" fill="currentColor" />
+                  <rect x="13" y="16.8" width="3.2" height="3.2" fill="#ffffff" />
+                  <rect x="19.4" y="16.8" width="3.2" height="3.2" fill="#ffffff" />
+                </g>
+              </svg>
             </div>
-            <p class="text-[11px] text-white/80 truncate">Morong, Rizal, PH</p>
-          </div>
-        </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Uptech Razing</h1>
+                <span class="hidden sm:inline-flex rounded bg-black/35 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-orange-200">
+                  Gear Up Your Ride!
+                </span>
+              </div>
+              <p class="text-[11px] text-white/80 truncate">Morong, Rizal, PH</p>
+            </div>
+          </button>
+
+          <!-- Removed hanging GEAR UP tag from here -->
+        </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button id="openSyncBtn" type="button" aria-label="Google Sheets Sync (Not connected)" title="Google Sheets Sync (Not connected)" class="mechanic-only hidden grid h-8 w-8 place-items-center rounded-xl bg-[#0c0e12]/65 hover:bg-[#0c0e12] border border-white/20 text-neutral-400 transition cursor-pointer">
@@ -225,7 +206,7 @@
             </svg>
           </button>
 
-          <div role="group" aria-label="View mode" class="flex items-center rounded-xl bg-[#0c0e12]/75 border border-white/15 p-0.5">
+          <div role="group" aria-label="View mode" class="relative flex items-center rounded-xl bg-[#0c0e12]/75 border border-white/15 p-0.5">
             <button id="modeToggleBtn" type="button" aria-label="Switch Customer or Mechanic mode" aria-pressed="false" class="rounded-lg bg-[#ee4d2d] px-3 py-1 text-xs font-extrabold text-white transition cursor-pointer">
               C
             </button>
@@ -246,19 +227,27 @@
     </div>
 
     <!-- Product Grid -->
-    <section id="productGrid" aria-live="polite" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></section>
+    <section id="productGrid" aria-live="polite" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></section>
   </main>
 
   <!-- Floating Liquid Glass Search & Scan Notch -->
-  <div class="pointer-events-none fixed inset-x-0 bottom-3 sm:bottom-4 z-40 px-3 sm:px-5 flex justify-center">
-    <div class="pointer-events-auto w-full max-w-2xl flex items-center justify-center gap-3 sm:gap-4">
-      <div aria-label="Menu" title="Menu" class="shrink-0 grid h-12 w-12 place-items-center rounded-full bg-[#151820]/85 border border-white/15 text-white/85 shadow-[0_12px_28px_rgba(0,0,0,0.45)] backdrop-blur-md">
+  <div class="pointer-events-none fixed inset-x-0 bottom-3 sm:bottom-4 z-40 px-2.5 sm:px-5 flex justify-center">
+    <div class="pointer-events-auto w-full sm:w-fit max-w-full flex items-center justify-center gap-2 sm:gap-3.5">
+      <button id="openAppointmentBtn" type="button" aria-label="Schedule Appointment" title="Schedule Appointment" class="customer-only shrink-0 grid h-12 w-12 place-items-center rounded-full bg-[#151820]/85 hover:bg-[#1e232e] border border-white/15 text-white/90 shadow-[0_12px_28px_rgba(0,0,0,0.45)] backdrop-blur-md transition cursor-pointer">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+      </button>
+      <button id="openMechanicMenuBtn" type="button" aria-label="Mechanic Menu" title="Mechanic Menu" class="mechanic-only hidden shrink-0 grid h-12 w-12 place-items-center rounded-full bg-[#151820]/85 hover:bg-[#1e232e] border border-white/15 text-white/85 shadow-[0_12px_28px_rgba(0,0,0,0.45)] backdrop-blur-md transition cursor-pointer">
         <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="4" y1="7" x2="20" y2="7" />
           <line x1="4" y1="12" x2="20" y2="12" />
           <line x1="4" y1="17" x2="20" y2="17" />
         </svg>
-      </div>
+      </button>
       <button id="openComposerBtn" type="button" aria-label="Add product to inventory" title="Add SKU" class="mechanic-only hidden shrink-0 grid h-12 w-12 place-items-center rounded-full bg-[#ee4d2d] hover:bg-[#c9381c] border border-white/25 text-white shadow-[0_12px_28px_rgba(0,0,0,0.45)] transition cursor-pointer">
         <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="12" y1="5" x2="12" y2="19" />
@@ -266,7 +255,7 @@
         </svg>
       </button>
 
-      <div class="liquid-glass-notch flex-1 min-w-0 max-w-[320px] rounded-full p-1.5 flex items-center gap-1.5">
+      <div class="liquid-glass-notch flex-1 sm:flex-none sm:w-[320px] md:w-[380px] min-w-0 max-w-full rounded-full p-1.5 flex items-center gap-1.5">
         <div class="relative flex-1 min-w-0">
           <input
             id="searchInput"
@@ -275,12 +264,8 @@
             class="w-full rounded-full bg-black/25 border border-white/10 pl-3.5 pr-12 py-2 text-[16px] leading-none text-white placeholder-white/55 focus:outline-none focus:border-[#ff9d66]/75"
           />
           <div class="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
-            <button id="clearSearchBtn" type="button" aria-label="Clear search" class="hidden rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white/80 hover:text-white cursor-pointer">
-              ✕
-            </button>
-            <button id="searchGoBtn" type="button" class="hidden rounded-full bg-[#ee4d2d]/85 hover:bg-[#c9381c] px-2 py-0.5 text-[10px] font-extrabold text-white cursor-pointer">
-              Go
-            </button>
+            <button id="clearSearchBtn" type="button" aria-label="Clear search" class="hidden rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white/80 hover:text-white cursor-pointer">✕</button>
+            <button id="searchGoBtn" type="button" class="hidden rounded-full bg-[#ee4d2d]/85 hover:bg-[#c9381c] px-2 py-0.5 text-[10px] font-extrabold text-white cursor-pointer">Go</button>
           </div>
         </div>
         <button id="openScanBtn" type="button" aria-label="Scan barcode" class="shrink-0 grid h-9 w-9 place-items-center rounded-full bg-[#ee4d2d]/75 hover:bg-[#ee4d2d] border border-white/20 text-white shadow-[0_0_12px_rgba(238,77,45,0.34)] transition cursor-pointer">
@@ -297,8 +282,8 @@
         </button>
       </div>
 
-      <!-- Floating Cart Button (Customer mode, aligned on the same row) -->
-      <button id="openCartBtn" type="button" aria-label="Open cart" title="Cart" class="customer-only hidden shrink-0 relative grid h-12 w-12 place-items-center rounded-full bg-[#ee4d2d] hover:bg-[#c9381c] border border-white/25 text-white shadow-[0_12px_28px_rgba(0,0,0,0.45)] transition cursor-pointer">
+      <!-- Floating Cart Button (auto-hides when empty in Customer mode; always visible in Mechanic mode) -->
+      <button id="openCartBtn" type="button" aria-label="Open cart" title="Cart" class="hidden shrink-0 relative grid h-12 w-12 place-items-center rounded-full bg-[#ee4d2d] hover:bg-[#c9381c] border border-white/25 text-white shadow-[0_12px_28px_rgba(0,0,0,0.45)] transition cursor-pointer">
         <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="9" cy="20" r="1.5" />
           <circle cx="17" cy="20" r="1.5" />
@@ -331,22 +316,10 @@
           <span id="detailMeta" class="text-xs text-[#9aa4b5]"></span>
         </div>
         <dl class="grid grid-cols-2 gap-2 rounded-xl border border-[#2a3140] bg-[#0c0e12]/70 p-3 text-xs">
-          <div>
-            <dt class="text-[#9aa4b5]">Category</dt>
-            <dd id="detailCategory" class="font-semibold text-white"></dd>
-          </div>
-          <div>
-            <dt class="text-[#9aa4b5]">Fitment</dt>
-            <dd id="detailFitment" class="font-semibold text-white"></dd>
-          </div>
-          <div>
-            <dt class="text-[#9aa4b5]">Stock</dt>
-            <dd id="detailStock" class="font-mono font-semibold text-white"></dd>
-          </div>
-          <div>
-            <dt class="text-[#9aa4b5]">Location</dt>
-            <dd id="detailRack" class="font-semibold text-white"></dd>
-          </div>
+          <div><dt class="text-[#9aa4b5]">Category</dt><dd id="detailCategory" class="font-semibold text-white"></dd></div>
+          <div><dt class="text-[#9aa4b5]">Fitment</dt><dd id="detailFitment" class="font-semibold text-white"></dd></div>
+          <div><dt class="text-[#9aa4b5]">Stock</dt><dd id="detailStock" class="font-mono font-semibold text-white"></dd></div>
+          <div><dt class="text-[#9aa4b5]">Location</dt><dd id="detailRack" class="font-semibold text-white"></dd></div>
         </dl>
         <p id="detailNotes" class="text-xs text-[#9aa4b5] leading-relaxed"></p>
       </div>
@@ -357,68 +330,21 @@
   <dialog id="aboutModal" class="modal-shell">
     <div class="rounded-2xl border border-[#2a3140] bg-[#151820] p-4 flex flex-col gap-3.5 shadow-2xl">
       <div class="flex items-start justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#0c0e12] border border-[#ff4d2d]/60 text-[#ff5a2a] shadow-[0_0_16px_rgba(238,77,45,0.45)]">
-            <svg viewBox="0 0 30 26" class="h-5 w-6" fill="none" aria-hidden="true">
-              <!-- Aggressive barbed upward spear arrow -->
-              <path d="M8.5 23L6.5 17.5L8.5 15.5L10.5 17.5L8.5 23Z" fill="currentColor" />
-              <path d="M8.5 18V3.5M8.5 3.5L2.5 11.5L7.5 9.5L8.5 3.5ZM8.5 3.5L14.5 11.5L9.5 9.5L8.5 3.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
-              <!-- Slanted menacing checkered finish line -->
-              <g transform="skewX(-14) translate(6, 0)">
-                <rect x="13" y="4" width="3.2" height="3.2" fill="#ffffff" />
-                <rect x="19.4" y="4" width="3.2" height="3.2" fill="#ffffff" />
-                <rect x="16.2" y="7.2" width="3.2" height="3.2" fill="currentColor" />
-                <rect x="22.6" y="7.2" width="3.2" height="3.2" fill="currentColor" />
-                <rect x="13" y="10.4" width="3.2" height="3.2" fill="currentColor" />
-                <rect x="19.4" y="10.4" width="3.2" height="3.2" fill="currentColor" />
-                <rect x="16.2" y="13.6" width="3.2" height="3.2" fill="#ffffff" />
-                <rect x="22.6" y="13.6" width="3.2" height="3.2" fill="#ffffff" />
-                <rect x="13" y="16.8" width="3.2" height="3.2" fill="#ffffff" />
-                <rect x="19.4" y="16.8" width="3.2" height="3.2" fill="#ffffff" />
-              </g>
-            </svg>
-          </div>
-          <div>
-            <h2 class="text-base font-extrabold text-white">About Uptech Razing</h2>
-            <p class="text-[11px] text-[#9aa4b5]">Morong, Rizal, Philippines</p>
-          </div>
+        <div>
+          <h2 class="text-base font-extrabold text-white">About Uptech Razing</h2>
+          <p class="text-[11px] text-[#9aa4b5]">168 National Road, Estacion, Sitio Labas, San Guillermo, Morong, Rizal</p>
         </div>
         <button type="button" data-close="aboutModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
       </div>
-      <p class="text-center text-xs text-[#f5f7fa]/90 leading-relaxed">
-        Gear Up with Greatness🏁
-      </p>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-        <a href="https://maps.app.goo.gl/jcR54onv1k9JTEgc8?g_st=ic" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 rounded-xl border border-[#2a3140] bg-[#0c0e12]/80 hover:border-[#ee4d2d]/60 px-3 py-2 font-semibold text-white transition">
-          <span>Google Maps</span>
-        </a>
-        <a href="tel:+639683047962" class="flex items-center justify-center gap-1.5 rounded-xl border border-[#2a3140] bg-[#0c0e12]/80 hover:border-[#ee4d2d]/60 px-3 py-2 font-semibold text-white transition">
-          <span>0968 304 7962</span>
-        </a>
+      <p class="text-center text-xs text-[#f5f7fa]/90 leading-relaxed">Gear Up with Greatness🏁</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x3397c10032ec3d21:0xc74f0244aaff707a?entry=gemini&utm_source=gemini&utm_campaign=gem-default" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center rounded-xl border border-[#2a3140] bg-[#0c0e12]/80 hover:border-[#ee4d2d]/60 px-3 py-2 font-semibold text-white">📍 Google Maps</a>
+        <a href="tel:+639683047962" class="flex items-center justify-center rounded-xl border border-[#2a3140] bg-[#0c0e12]/80 hover:border-[#ee4d2d]/60 px-3 py-2 font-semibold text-white">📞 0968 304 7962</a>
+        <a href="https://www.facebook.com/profile.php?id=100081156091743" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center rounded-xl border border-[#2a3140] bg-[#0c0e12]/80 hover:border-[#1877f2]/70 px-3 py-2 font-semibold text-white">Facebook</a>
+        <a href="https://www.instagram.com/uptechrazing?knvt=a2hoOGp6Mm42a2h3" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center rounded-xl border border-[#2a3140] bg-[#0c0e12]/80 hover:border-[#e1306c]/70 px-3 py-2 font-semibold text-white">Instagram</a>
+        <a href="https://www.tiktok.com/@teamuptechrazingph?_r=1&_t=ZS-9Cd8E0pWNfE" target="_blank" rel="noopener noreferrer" class="sm:col-span-2 flex items-center justify-center rounded-xl border border-[#2a3140] bg-[#0c0e12]/80 hover:border-[#25f4ee]/70 px-3 py-2 font-semibold text-white">TikTok</a>
       </div>
-      <div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/60 p-2.5 flex flex-col gap-1.5">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-[#9aa4b5]">TEAM UPTECH RAZING SOCIAL MEDIA</span>
-        <div class="grid grid-cols-3 gap-1.5 text-xs">
-          <a href="https://www.facebook.com/share/1Jv5GjpwPy/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Team Uptech Razing on Facebook" title="Facebook" class="flex items-center justify-center rounded-lg border border-[#2a3140] bg-[#151820] hover:border-[#ee4d2d]/60 px-2.5 py-2 text-white transition">
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true">
-              <path d="M13.5 22v-8.2h2.7l.4-3.2h-3.1V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.3v2.3H8v3.2h2.8V22h2.7z" />
-            </svg>
-          </a>
-          <a href="https://www.instagram.com/uptechrazing?bqrl=eHd2ZjZmOXkyYTd4" target="_blank" rel="noopener noreferrer" aria-label="Team Razing on Instagram" title="Instagram" class="flex items-center justify-center rounded-lg border border-[#2a3140] bg-[#151820] hover:border-[#ee4d2d]/60 px-2.5 py-2 text-white transition">
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="5" />
-              <circle cx="12" cy="12" r="4" />
-              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-            </svg>
-          </a>
-          <a href="https://www.tiktok.com/@teamuptechrazingph?_r=1&_t=ZS-9CcfmuykW2w" target="_blank" rel="noopener noreferrer" aria-label="Team Razing on TikTok" title="TikTok" class="flex items-center justify-center rounded-lg border border-[#2a3140] bg-[#151820] hover:border-[#ee4d2d]/60 px-2.5 py-2 text-white transition">
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true">
-              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.04-.1z" />
-            </svg>
-          </a>
-        </div>
-      </div>
-      <div class="flex items-center justify-end">
+      <div class="flex justify-end">
         <button type="button" data-close="aboutModal" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-4 py-2 text-xs font-extrabold text-white cursor-pointer">Close</button>
       </div>
     </div>
@@ -434,22 +360,20 @@
         </div>
         <button type="button" data-close="cartModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
       </div>
-
       <div id="cartItemsList" class="max-h-72 overflow-y-auto flex flex-col gap-2 pr-0.5"></div>
-
       <div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/75 p-3 flex flex-col gap-1.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-[#9aa4b5]">Parts Total</span>
           <span id="cartSubtotal" class="text-lg font-extrabold text-[#ff7357]">₱0</span>
         </div>
-        <p class="text-[11px] text-amber-300/90 leading-snug">
-          Total amount is dependent on labor and motorcycle.
-        </p>
+        <p class="text-[11px] text-amber-300/90 leading-snug">Total amount is dependent on labor and motorcycle.</p>
       </div>
-
       <div class="flex items-center justify-between gap-2">
         <button id="clearCartBtn" type="button" class="rounded-xl border border-[#2a3140] bg-transparent hover:bg-[#1e232e] px-3.5 py-2 text-xs font-bold text-[#9aa4b5] hover:text-white cursor-pointer">Clear Cart</button>
-        <button type="button" data-close="cartModal" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-4 py-2 text-xs font-extrabold text-white cursor-pointer">Done</button>
+        <div class="flex items-center gap-2">
+          <button id="checkoutCartBtn" type="button" class="mechanic-only hidden rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2 text-xs font-extrabold text-white cursor-pointer">Checked Out</button>
+          <button type="button" data-close="cartModal" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-4 py-2 text-xs font-extrabold text-white cursor-pointer">Done</button>
+        </div>
       </div>
     </div>
   </dialog>
@@ -461,8 +385,8 @@
         <h2 class="text-base font-extrabold text-white">Mechanic PIN Unlock</h2>
         <button type="button" data-close="pinModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
       </div>
-      <p class="text-xs text-[#9aa4b5]">Enter the shop PIN (<strong class="text-white">0303</strong>) or use one-click demo unlock.</p>
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN (0303)" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3.5 py-2.5 text-center text-base font-mono tracking-[0.35em] text-white focus:outline-none focus:border-[#ee4d2d]" />
+      <p class="text-xs text-[#9aa4b5]">Enter the 4–8 digit shop PIN to unlock mechanic mode or use one-click demo unlock.</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Enter 4–8 digit PIN" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3.5 py-2.5 text-center text-base font-mono tracking-[0.35em] text-white focus:outline-none focus:border-[#ee4d2d]" />
       <p id="pinError" class="text-xs text-[#ff7357] min-h-[1rem]"></p>
       <div class="flex items-center justify-between gap-2 pt-1">
         <button id="demoUnlockBtn" type="button" class="rounded-xl border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-3.5 py-2 text-xs font-bold text-[#ffb38a] cursor-pointer">Demo Unlock</button>
@@ -482,21 +406,18 @@
         <button type="button" data-close="composerModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
       </div>
       <input id="editIdInput" type="hidden" />
-      <div class="flex items-center gap-3 rounded-xl border border-[#2a3140] bg-[#0c0e12]/70 p-2.5">
-        <img id="imagePreview" src="" alt="Preview" class="hidden h-12 w-12 rounded-lg object-cover border border-[#2a3140] shrink-0" />
-        <div class="min-w-0 flex-1">
-          <div class="text-xs font-bold text-white">Product Photo</div>
-          <div id="imagePreviewMeta" class="text-[11px] text-[#9aa4b5] truncate">Using auto SVG badge</div>
-        </div>
-        <label class="shrink-0 rounded-lg border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-2.5 py-1.5 text-[11px] font-bold text-white cursor-pointer">
-          Upload
-          <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
-        </label>
-      </div>
       <div class="grid grid-cols-2 gap-2">
         <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
           SKU Code
-          <input id="skuInput" type="text" required class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white uppercase focus:outline-none focus:border-[#ee4d2d]" />
+          <div class="flex items-center gap-1.5">
+            <input id="skuInput" type="text" required class="min-w-0 flex-1 rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white uppercase focus:outline-none focus:border-[#ee4d2d]" />
+            <button id="composerScanSkuBtn" type="button" aria-label="Scan SKU barcode" title="Scan SKU" class="shrink-0 grid h-[38px] w-[38px] place-items-center rounded-xl border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] text-[#ffb38a] cursor-pointer">
+              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 7V5a1 1 0 0 1 1-1h2" /><path d="M17 4h2a1 1 0 0 1 1 1v2" /><path d="M20 17v2a1 1 0 0 1-1 1h-2" /><path d="M7 20H5a1 1 0 0 1-1-1v-2" />
+                <line x1="7" y1="9" x2="7" y2="15" /><line x1="11" y1="8.5" x2="11" y2="15.5" /><line x1="14.5" y1="9" x2="14.5" y2="15" /><line x1="17.5" y1="8.5" x2="17.5" y2="15.5" />
+              </svg>
+            </button>
+          </div>
         </label>
         <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
           Category
@@ -540,56 +461,42 @@
       <div class="flex items-start justify-between gap-2">
         <div>
           <h2 class="text-base font-extrabold text-white">Google Sheets Sync</h2>
-          <p class="text-[11px] text-[#9aa4b5]">Connect an Apps Script Web App to push &amp; pull inventory</p>
+          <p class="text-[11px] text-[#9aa4b5]">Local mirror &amp; Apps Script endpoint configuration</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" data-close="syncModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
-        </div>
+        <button type="button" data-close="syncModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
       </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <label class="sm:col-span-2 flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
+      <div class="flex flex-col gap-2">
+        <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
           Apps Script Web App URL
           <input id="syncEndpointInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ee4d2d]" />
         </label>
-        <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
-          Sheet / Tab
-          <input id="sheetTabInput" type="text" placeholder="Inventory" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ee4d2d]" />
-        </label>
       </div>
-
       <div class="grid grid-cols-3 gap-2">
         <button id="connectSheetBtn" type="button" class="rounded-xl border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-3 py-2 text-xs font-bold text-[#ffb38a] cursor-pointer">Connect</button>
         <button id="pullRemoteBtn" type="button" class="rounded-xl border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-3 py-2 text-xs font-bold text-white cursor-pointer">Pull Sheet</button>
         <button id="pushRemoteBtn" type="button" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-3 py-2 text-xs font-extrabold text-white cursor-pointer">Push Sheet</button>
       </div>
-
-      <div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/70 p-2.5 flex items-center justify-between gap-2.5">
-        <div class="min-w-0">
-          <div class="text-xs font-bold text-white">Apps Script Code</div>
-          <div class="text-[11px] text-[#9aa4b5] truncate">Paste into Extensions → Apps Script, then Deploy Web App</div>
+      <button id="copyScriptBtn" type="button" class="w-full rounded-xl border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-2 text-xs font-extrabold text-emerald-300 flex items-center justify-center gap-1.5 cursor-pointer">
+        <span>📋</span>
+        <span>1-Tap Copy Apps Script Code (For New Sheet)</span>
+      </button>
+      <div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/70 p-3 flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-white">Mechanic Dashboard PIN</span>
+          <span class="text-[10px] font-mono text-[#9aa4b5]">4–8 digits</span>
         </div>
-        <button id="copyAppsScriptBtn" type="button" class="shrink-0 rounded-lg border border-[#ee4d2d]/60 bg-[#ee4d2d]/15 hover:bg-[#ee4d2d] px-3 py-1.5 text-xs font-extrabold text-[#ffb38a] hover:text-white transition cursor-pointer">
-          Copy Code
-        </button>
+        <div class="flex items-center gap-2">
+          <input id="mechanicPinChangeInput" type="password" inputmode="numeric" maxlength="8" placeholder="New PIN (4–8 digits)" class="min-w-0 flex-1 rounded-xl border border-[#2a3140] bg-[#151820] px-3 py-2 text-sm font-mono tracking-[0.2em] text-white focus:outline-none focus:border-[#ee4d2d]" />
+          <button id="saveMechanicPinBtn" type="button" class="shrink-0 rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-3.5 py-2 text-xs font-extrabold text-white cursor-pointer">Save PIN</button>
+        </div>
       </div>
-
       <label class="flex items-center justify-between gap-3 rounded-xl border border-[#2a3140] bg-[#0c0e12]/70 px-3 py-2.5 text-xs cursor-pointer">
         <div>
           <div class="font-bold text-white">Auto Sync</div>
-          <div class="text-[11px] text-[#9aa4b5]">Push changes &amp; pull updates every 60s when connected</div>
+          <div class="text-[11px] text-[#9aa4b5]">Sync changes automatically when connected</div>
         </div>
         <input id="autoSyncToggle" type="checkbox" class="h-4 w-4 accent-[#ee4d2d] cursor-pointer" />
       </label>
-
-      <div class="grid grid-cols-2 gap-2">
-        <button id="exportJsonBtn" type="button" class="rounded-xl border border-[#2a3140] bg-transparent hover:bg-[#1e232e] px-3 py-2 text-xs font-bold text-white cursor-pointer">Export JSON</button>
-        <label class="rounded-xl border border-[#2a3140] bg-transparent hover:bg-[#1e232e] px-3 py-2 text-xs font-bold text-white text-center cursor-pointer">
-          Import JSON Merge
-          <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
-        </label>
-      </div>
-
       <div class="flex items-center justify-between gap-2">
         <p id="syncStatus" class="text-xs text-[#64d2ff] min-h-[1.2em]"></p>
         <button id="resetDemoBtn" type="button" class="text-[11px] text-[#9aa4b5] hover:text-[#ff7357] underline cursor-pointer">Reset Demo</button>
@@ -611,7 +518,7 @@
         <video id="scanVideo" autoplay playsinline muted class="h-full w-full object-cover origin-center transition-transform duration-150"></video>
         <div class="pointer-events-none absolute inset-x-8 top-1/2 h-0.5 -translate-y-1/2 bg-[#ee4d2d]"></div>
       </div>
-      <div id="scanZoomWrap" class="flex items-center gap-2.5 rounded-xl border border-[#2a3140] bg-[#0c0e12]/70 px-3 py-2">
+      <div class="flex items-center gap-2.5 rounded-xl border border-[#2a3140] bg-[#0c0e12]/70 px-3 py-2">
         <span class="text-[11px] font-bold text-[#9aa4b5]">Zoom</span>
         <input id="scanZoomRange" type="range" min="1" max="3" step="0.1" value="1" class="flex-1 accent-[#ee4d2d] cursor-pointer" aria-label="Scanner zoom level" />
         <span id="scanZoomLabel" class="min-w-[34px] text-right text-[11px] font-mono font-bold text-white">1.0x</span>
@@ -624,12 +531,148 @@
     </div>
   </dialog>
 
+  <!-- Schedule Appointment Modal -->
+  <dialog id="appointmentModal" class="modal-shell">
+    <form id="appointmentForm" class="rounded-2xl border border-[#2a3140] bg-[#151820] p-4 flex flex-col gap-3 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Schedule Appointment</h2>
+          <p class="text-[11px] text-[#9aa4b5]">Book a shop visit for parts installation or check-up</p>
+        </div>
+        <button type="button" data-close="appointmentModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
+          Full Name
+          <input id="apptNameInput" type="text" required placeholder="JUAN DELA CRUZ" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white uppercase focus:outline-none focus:border-[#ee4d2d]" />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
+          Contact Number
+          <input id="apptPhoneInput" type="tel" inputmode="numeric" maxlength="11" pattern="\d{11}" required placeholder="09XXXXXXXXX" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-[#ee4d2d]" />
+        </label>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
+          Motorcycle Model
+          <input id="apptBikeInput" type="text" required placeholder="E.G. RAIDER R150 FI" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white uppercase focus:outline-none focus:border-[#ee4d2d]" />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
+          Service
+          <input id="apptServiceInput" type="text" required placeholder="E.G. CHANGE OIL / TUNE-UP" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white uppercase focus:outline-none focus:border-[#ee4d2d]" />
+        </label>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
+          Preferred Date
+          <input id="apptDateInput" type="date" required class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ee4d2d]" />
+        </label>
+        <div class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
+          <span>Preferred Time (12-Hr)</span>
+          <div class="grid grid-cols-3 gap-1">
+            <select id="apptHourInput" required aria-label="Hour" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-2 py-2 text-sm font-mono text-white focus:outline-none focus:border-[#ee4d2d]">
+              <option value="01">1</option><option value="02">2</option><option value="03">3</option><option value="04">4</option>
+              <option value="05">5</option><option value="06">6</option><option value="07">7</option><option value="08">8</option>
+              <option value="09" selected>9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option>
+            </select>
+            <select id="apptMinuteInput" required aria-label="Minute" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-2 py-2 text-sm font-mono text-white focus:outline-none focus:border-[#ee4d2d]">
+              <option value="00" selected>00</option><option value="15">15</option><option value="30">30</option><option value="45">45</option>
+            </select>
+            <select id="apptPeriodInput" required aria-label="AM or PM" class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-2 py-2 text-sm font-mono font-bold text-white focus:outline-none focus:border-[#ee4d2d]">
+              <option value="AM" selected>AM</option><option value="PM">PM</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/75 p-2.5 flex flex-col gap-1.5">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-[#9aa4b5]">Occupied Date &amp; Time</div>
+        <div id="apptOccupiedList" class="flex flex-wrap gap-1.5 text-[11px] font-mono"></div>
+      </div>
+      <label class="flex flex-col gap-1 text-xs font-medium text-[#9aa4b5]">
+        Notes (Optional)
+        <textarea id="apptNotesInput" rows="2" placeholder="Any specific requests or part SKUs..." class="rounded-xl border border-[#2a3140] bg-[#0c0e12] px-3 py-2 text-sm text-white focus:outline-none focus:border-[#ee4d2d] resize-none"></textarea>
+      </label>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" data-close="appointmentModal" class="rounded-xl border border-[#2a3140] bg-transparent hover:bg-[#1e232e] px-3.5 py-2 text-xs font-bold text-white cursor-pointer">Cancel</button>
+        <button type="submit" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-4 py-2 text-xs font-extrabold text-white cursor-pointer">Book Appointment</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Mechanic Menu Modal -->
+  <dialog id="mechanicMenuModal" class="modal-shell">
+    <div class="rounded-2xl border border-[#2a3140] bg-[#151820] p-4 flex flex-col gap-3.5 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Mechanic Menu</h2>
+          <p class="text-[11px] text-[#9aa4b5]">Manage scheduled appointments &amp; purchase history</p>
+        </div>
+        <button type="button" data-close="mechanicMenuModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
+      </div>
+      <div role="tablist" aria-label="Mechanic menu sections" class="grid grid-cols-2 gap-1.5 rounded-xl border border-[#2a3140] bg-[#0c0e12]/80 p-1">
+        <button id="tabAppointmentsBtn" type="button" role="tab" aria-selected="true" class="rounded-lg bg-[#ee4d2d] px-3 py-1.5 text-xs font-extrabold text-white transition cursor-pointer">Appointments</button>
+        <button id="tabHistoryBtn" type="button" role="tab" aria-selected="false" class="rounded-lg px-3 py-1.5 text-xs font-bold text-[#9aa4b5] hover:text-white transition cursor-pointer">Purchase History</button>
+      </div>
+      <div id="mechanicPanelAppointments" class="max-h-72 overflow-y-auto flex flex-col gap-2 pr-0.5 transition-opacity duration-200"></div>
+      <div id="mechanicPanelHistory" class="hidden max-h-72 overflow-y-auto flex flex-col gap-2 pr-0.5 transition-opacity duration-200"></div>
+      <div class="flex items-center justify-between gap-2 pt-1 border-t border-[#2a3140]/70">
+        <button id="clearMechanicTabBtn" type="button" class="rounded-xl border border-[#2a3140] bg-transparent hover:bg-[#1e232e] px-3 py-2 text-xs font-bold text-[#9aa4b5] hover:text-white cursor-pointer">Clear List</button>
+        <button type="button" data-close="mechanicMenuModal" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-4 py-2 text-xs font-extrabold text-white cursor-pointer">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Appointment Details Modal -->
+  <dialog id="appointmentDetailModal" class="modal-shell">
+    <div class="rounded-2xl border border-[#2a3140] bg-[#151820] p-4 flex flex-col gap-3 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-[#ffb38a]">Appointment Details</span>
+          <h2 id="apptDetailName" class="text-base font-extrabold text-white uppercase"></h2>
+        </div>
+        <button type="button" data-close="appointmentDetailModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
+      </div>
+      <dl class="grid grid-cols-2 gap-2 rounded-xl border border-[#2a3140] bg-[#0c0e12]/75 p-3 text-xs">
+        <div><dt class="text-[#9aa4b5]">Date</dt><dd id="apptDetailDate" class="font-mono font-semibold text-white"></dd></div>
+        <div><dt class="text-[#9aa4b5]">Time</dt><dd id="apptDetailTime" class="font-mono font-semibold text-white"></dd></div>
+        <div><dt class="text-[#9aa4b5]">Contact</dt><dd id="apptDetailPhone" class="font-mono font-semibold text-white"></dd></div>
+        <div><dt class="text-[#9aa4b5]">Motorcycle</dt><dd id="apptDetailBike" class="font-semibold text-white uppercase"></dd></div>
+        <div class="col-span-2"><dt class="text-[#9aa4b5]">Service</dt><dd id="apptDetailService" class="font-semibold text-[#ff7357] uppercase"></dd></div>
+      </dl>
+      <div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/60 p-3">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-[#9aa4b5] mb-1">Notes</div>
+        <p id="apptDetailNotes" class="text-xs text-[#f5f7fa] leading-relaxed"></p>
+      </div>
+      <div class="flex justify-end">
+        <button type="button" data-close="appointmentDetailModal" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-4 py-2 text-xs font-extrabold text-white cursor-pointer">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- KPI Group Breakdown Modal -->
+  <dialog id="kpiGroupModal" class="modal-shell">
+    <div class="rounded-2xl border border-[#2a3140] bg-[#151820] p-4 flex flex-col gap-3 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-[#ffb38a]">Inventory Group</span>
+          <h2 id="kpiGroupTitle" class="text-base font-extrabold text-white uppercase"></h2>
+        </div>
+        <button type="button" data-close="kpiGroupModal" class="rounded-lg p-1 text-[#9aa4b5] hover:bg-[#1e232e] hover:text-white cursor-pointer">✕</button>
+      </div>
+      <div id="kpiGroupList" class="max-h-72 overflow-y-auto flex flex-col gap-2 pr-0.5"></div>
+      <div class="flex justify-end">
+        <button type="button" data-close="kpiGroupModal" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-4 py-2 text-xs font-extrabold text-white cursor-pointer">Close</button>
+      </div>
+    </div>
+  </dialog>
+
   <script>
     const KEYS = {
       items: "uptech_shopee_items_v1",
       cart: "uptech_shopee_cart_v1",
-      remote: "uptech_shopee_remote_mirror_v1",
+      appointments: "uptech_shopee_appointments_v1",
+      history: "uptech_shopee_purchase_history_v1",
       role: "uptech_shopee_role_v1",
+      pinCode: "uptech_shopee_pin_code_v1",
       pinEnabled: "uptech_shopee_pin_enabled_v1",
       pinUnlocked: "uptech_shopee_pin_unlocked_v1",
       syncUrl: "uptech_shopee_sync_url_v1",
@@ -637,15 +680,19 @@
       sheetConnected: "uptech_shopee_sheet_connected_v1",
       autoSync: "uptech_shopee_auto_sync_v1"
     };
-    const SHOP_PIN = "0303";
-
+    const DEFAULT_SHOP_PIN = "0303";
     const DEFAULT_ITEMS = [
-      { id: "sku-1", sku: "UR-PIR-01", brand: "PIRELLI", name: "DIABLO ROSSO CORSA II PAIR (90/80 & 110/70-17)", category: "TIRES & SHOCKS", price: 6850, stock: 3, minStock: 4, fitment: "UNDERBONE 17\"", rack: "RACK A1", rating: 4.9, likes: 92, notes: "CHECK DOT CODES.", accent: "#ee4d2d", updatedAt: 1766000100000 },
-      { id: "sku-2", sku: "UR-RCB-02", brand: "RCB", name: "DB SERIES REAR SHOCK ABSORBER (TWIN TUBE)", category: "TIRES & SHOCKS", price: 3950, stock: 6, minStock: 3, fitment: "RAIDER / SNIPER", rack: "RACK A3", rating: 4.8, likes: 76, notes: "PRELOAD WRENCH INCLUDED.", accent: "#ff7a00", updatedAt: 1766000200000 },
-      { id: "sku-3", sku: "UR-R15-03", brand: "SUZUKI", name: "RAIDER R150 FI CHAIN & SPROCKET KIT (428H-130L)", category: "RAIDER R150 FI", price: 1680, stock: 11, minStock: 4, fitment: "RAIDER R150 FI", rack: "RACK B1", rating: 4.9, likes: 118, notes: "14T/43T STEEL COMBO.", accent: "#ee4d2d", updatedAt: 1766000300000 },
-      { id: "sku-4", sku: "UR-HLM-04", brand: "MT HELMETS", name: "BRAKER SV DUAL-VISOR HELMET (MATTE CARBON)", category: "HELMETS", price: 5490, stock: 1, minStock: 2, fitment: "ECE 22.06", rack: "SHELF H2", rating: 4.9, likes: 88, notes: "LAST UNIT IN LARGE.", accent: "#ff9500", updatedAt: 1766000400000 },
-      { id: "sku-5", sku: "UR-SPK-05", brand: "NGK", name: "IRIDIUM IX SPARK PLUG (CR8EIX)", category: "SERVICE", price: 680, stock: 0, minStock: 6, fitment: "FI & CARB", rack: "DRAWER C1", rating: 5.0, likes: 154, notes: "PENDING DELIVERY.", accent: "#ee4d2d", updatedAt: 1766000500000 },
-      { id: "sku-6", sku: "UR-OIL-06", brand: "MOTUL", name: "7100 4T 10W-40 ESTER SYNTHETIC OIL (1L)", category: "SERVICE", price: 790, stock: 16, minStock: 6, fitment: "WET CLUTCH", rack: "RACK D1", rating: 5.0, likes: 201, notes: "FAST MOVER.", accent: "#ff7a00", updatedAt: 1766000600000 }
+      { id: "sku-1", sku: "UR-PIR-01", brand: "PIRELLI", name: "DIABLO ROSSO CORSA II PAIR (90/80 & 110/70-17)", category: "TIRES & SHOCKS", price: 6850, stock: 3, minStock: 4, fitment: "UNDERBONE 17\"", rack: "RACK A1", rating: 4.9, notes: "CHECK DOT CODES.", accent: "#ee4d2d", updatedAt: 1766000100000 },
+      { id: "sku-2", sku: "UR-RCB-02", brand: "RCB", name: "DB SERIES REAR SHOCK ABSORBER (TWIN TUBE)", category: "TIRES & SHOCKS", price: 3950, stock: 6, minStock: 3, fitment: "RAIDER / SNIPER", rack: "RACK A3", rating: 4.8, notes: "PRELOAD WRENCH INCLUDED.", accent: "#ff7a00", updatedAt: 1766000200000 },
+      { id: "sku-3", sku: "UR-R15-03", brand: "SUZUKI", name: "RAIDER R150 FI CHAIN & SPROCKET KIT (428H-130L)", category: "RAIDER R150 FI", price: 1680, stock: 11, minStock: 4, fitment: "RAIDER R150 FI", rack: "RACK B1", rating: 4.9, notes: "14T/43T STEEL COMBO.", accent: "#ee4d2d", updatedAt: 1766000300000 },
+      { id: "sku-4", sku: "UR-HLM-04", brand: "MT HELMETS", name: "BRAKER SV DUAL-VISOR HELMET (MATTE CARBON)", category: "HELMETS", price: 5490, stock: 1, minStock: 2, fitment: "ECE 22.06", rack: "SHELF H2", rating: 4.9, notes: "LAST UNIT IN LARGE.", accent: "#ff9500", updatedAt: 1766000400000 },
+      { id: "sku-5", sku: "UR-SPK-05", brand: "NGK", name: "IRIDIUM IX SPARK PLUG (CR8EIX)", category: "SERVICE", price: 680, stock: 0, minStock: 6, fitment: "FI & CARB", rack: "DRAWER C1", rating: 5.0, notes: "PENDING DELIVERY.", accent: "#ee4d2d", updatedAt: 1766000500000 },
+      { id: "sku-6", sku: "UR-OIL-06", brand: "MOTUL", name: "7100 4T 10W-40 ESTER SYNTHETIC OIL (1L)", category: "SERVICE", price: 790, stock: 16, minStock: 6, fitment: "WET CLUTCH", rack: "RACK D1", rating: 5.0, notes: "FAST MOVER.", accent: "#ff7a00", updatedAt: 1766000600000 }
+    ];
+
+    const DEFAULT_HISTORY = [
+      { id: "tx-1", sku: "UR-OIL-06", item: "MOTUL 7100 4T 10W-40 (1L)", qty: 2, total: 1580, customer: "WALK-IN", date: "2026-12-28" },
+      { id: "tx-2", sku: "UR-R15-03", item: "RAIDER R150 FI CHAIN & SPROCKET KIT", qty: 1, total: 1680, customer: "MARCO R.", date: "2026-12-27" }
     ];
 
     function escapeXml(s = "") {
@@ -669,10 +716,14 @@
     const state = {
       items: loadJson(KEYS.items, JSON.parse(JSON.stringify(DEFAULT_ITEMS))),
       cart: loadJson(KEYS.cart, []),
+      appointments: loadJson(KEYS.appointments, []),
+      history: loadJson(KEYS.history, JSON.parse(JSON.stringify(DEFAULT_HISTORY))),
       role: localStorage.getItem(KEYS.role) || "customer",
+      pinCode: localStorage.getItem(KEYS.pinCode) || DEFAULT_SHOP_PIN,
       pinEnabled: localStorage.getItem(KEYS.pinEnabled) !== "false",
       pinUnlocked: localStorage.getItem(KEYS.pinUnlocked) === "true",
       search: "",
+      category: "ALL",
       searchFocused: false,
       syncUrl: localStorage.getItem(KEYS.syncUrl) || "",
       sheetTab: localStorage.getItem(KEYS.sheetTab) || "Inventory",
@@ -684,7 +735,9 @@
       try {
         localStorage.setItem(KEYS.items, JSON.stringify(state.items));
         localStorage.setItem(KEYS.cart, JSON.stringify(state.cart));
+        localStorage.setItem(KEYS.history, JSON.stringify(state.history));
         localStorage.setItem(KEYS.role, state.role);
+        localStorage.setItem(KEYS.pinCode, state.pinCode);
         localStorage.setItem(KEYS.pinEnabled, String(state.pinEnabled));
         localStorage.setItem(KEYS.pinUnlocked, String(state.pinUnlocked));
         localStorage.setItem(KEYS.syncUrl, state.syncUrl);
@@ -693,348 +746,6 @@
         localStorage.setItem(KEYS.autoSync, String(state.autoSync));
       } catch {}
     }
-    // Sync & Backup (Google Sheets)
-    let autoSyncTimer = null;
-    let pushDebounceTimer = null;
-
-    function updateSheetBadge() {
-      const btn = document.getElementById("openSyncBtn");
-      if (!btn) return;
-      const isMech = state.role === "mechanic" && isMechanicUnlocked();
-      const mechCls = isMech ? "" : "hidden";
-      if (state.sheetConnected && state.syncUrl) {
-        const label = state.autoSync ? "Google Sheets Sync: Connected (Auto Sync On)" : "Google Sheets Sync: Connected";
-        btn.setAttribute("aria-label", label);
-        btn.setAttribute("title", label);
-        btn.className = `mechanic-only ${mechCls} grid h-8 w-8 place-items-center rounded-xl bg-[#0c0e12]/65 hover:bg-[#0c0e12] border border-white/20 text-emerald-400 transition cursor-pointer`.trim();
-      } else {
-        const label = "Google Sheets Sync: Not connected";
-        btn.setAttribute("aria-label", label);
-        btn.setAttribute("title", label);
-        btn.className = `mechanic-only ${mechCls} grid h-8 w-8 place-items-center rounded-xl bg-[#0c0e12]/65 hover:bg-[#0c0e12] border border-white/20 text-neutral-400 transition cursor-pointer`.trim();
-      }
-    }
-
-    function buildSheetUrl(action) {
-      const url = new URL(state.syncUrl);
-      url.searchParams.set("action", action);
-      if (state.sheetTab) url.searchParams.set("sheet", state.sheetTab);
-      return url.toString();
-    }
-
-    const APPS_SCRIPT_CODE = `const DEFAULT_SHEET = "Inventory";
-const HEADERS = ["id","sku","brand","name","category","price","stock","minStock","fitment","rack","rating","likes","notes","imageUrl","accent","updatedAt"];
-
-function getSheet_(name) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const tab = (name || DEFAULT_SHEET).trim() || DEFAULT_SHEET;
-  let sh = ss.getSheetByName(tab);
-  if (!sh) {
-    sh = ss.insertSheet(tab);
-    sh.appendRow(HEADERS);
-  }
-  return sh;
-}
-
-function doGet(e) {
-  const action = (e && e.parameter && e.parameter.action) || "pull";
-  const sh = getSheet_(e && e.parameter && e.parameter.sheet);
-  if (action === "ping") {
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, sheet: sh.getName() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-  const values = sh.getDataRange().getValues();
-  const rows = values.length > 1 ? values.slice(1) : [];
-  const items = rows.filter(r => r[0] || r[1]).map((r, i) => ({
-    id: String(r[0] || ("sku-" + (i + 1))),
-    sku: String(r[1] || ""),
-    brand: String(r[2] || ""),
-    name: String(r[3] || ""),
-    category: String(r[4] || "GENERAL"),
-    price: Number(r[5] || 0),
-    stock: Number(r[6] || 0),
-    minStock: Number(r[7] ?? 2),
-    fitment: String(r[8] || ""),
-    rack: String(r[9] || "SHOP"),
-    rating: Number(r[10] || 4.9),
-    likes: Number(r[11] || 0),
-    notes: String(r[12] || ""),
-    imageUrl: String(r[13] || ""),
-    accent: String(r[14] || "#ee4d2d"),
-    updatedAt: Number(r[15] || Date.now())
-  }));
-  return ContentService.createTextOutput(JSON.stringify({ items }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");
-  const sh = getSheet_(body.sheet || (e && e.parameter && e.parameter.sheet));
-  const items = Array.isArray(body.items) ? body.items : [];
-  const rows = items.map(it => HEADERS.map(h => it[h] ?? ""));
-  sh.clearContents();
-  sh.appendRow(HEADERS);
-  if (rows.length) sh.getRange(2, 1, rows.length, HEADERS.length).setValues(rows);
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, count: rows.length }))
-    .setMimeType(ContentService.MimeType.JSON);
-}`;
-
-    async function copyAppsScriptCode() {
-      const statusEl = document.getElementById("syncStatus");
-      const btn = document.getElementById("copyAppsScriptBtn");
-      let copied = false;
-
-      if (navigator.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(APPS_SCRIPT_CODE);
-          copied = true;
-        } catch {}
-      }
-
-      if (!copied) {
-        try {
-          const ta = document.createElement("textarea");
-          ta.value = APPS_SCRIPT_CODE;
-          ta.setAttribute("readonly", "");
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          copied = document.execCommand("copy");
-          document.body.removeChild(ta);
-        } catch {}
-      }
-
-      if (copied) {
-        if (btn) {
-          const prev = btn.textContent;
-          btn.textContent = "Copied!";
-          setTimeout(() => { btn.textContent = prev; }, 1600);
-        }
-        if (statusEl) statusEl.textContent = "Apps Script copied. Paste it in Extensions → Apps Script.";
-      } else if (statusEl) {
-        statusEl.textContent = "Copy failed on this browser.";
-      }
-    }
-
-    function normalizeSheetItems(payload) {
-      const rows = Array.isArray(payload)
-        ? payload
-        : Array.isArray(payload?.items)
-          ? payload.items
-          : Array.isArray(payload?.data)
-            ? payload.data
-            : null;
-      if (!rows) return null;
-      return rows.map((row, idx) => ({
-        id: String(row.id || `sku-${idx + 1}`),
-        sku: String(row.sku || "").trim().toUpperCase() || `UR-${idx + 1}`,
-        brand: String(row.brand || "").trim().toUpperCase(),
-        name: String(row.name || "").trim().toUpperCase() || "UNTITLED PART",
-        category: String(row.category || "GENERAL").trim().toUpperCase(),
-        price: Math.max(0, Number(row.price || 0)),
-        stock: Math.max(0, Number(row.stock || 0)),
-        minStock: Math.max(0, Number(row.minStock ?? 2)),
-        fitment: String(row.fitment || "").trim().toUpperCase(),
-        rack: String(row.rack || "SHOP").trim().toUpperCase(),
-        rating: Number(row.rating || 4.9),
-        likes: Number(row.likes || 0),
-        notes: String(row.notes || "").trim().toUpperCase(),
-        imageUrl: typeof row.imageUrl === "string" ? row.imageUrl : "",
-        accent: row.accent || "#ee4d2d",
-        updatedAt: Number(row.updatedAt || Date.now())
-      }));
-    }
-
-    document.getElementById("openSyncBtn").addEventListener("click", () => {
-      document.getElementById("syncEndpointInput").value = state.syncUrl;
-      document.getElementById("sheetTabInput").value = state.sheetTab || "Inventory";
-      document.getElementById("autoSyncToggle").checked = Boolean(state.autoSync);
-      document.getElementById("syncStatus").textContent = "";
-      updateSheetBadge();
-      document.getElementById("syncModal").showModal();
-    });
-
-    document.getElementById("connectSheetBtn").addEventListener("click", async () => {
-      const url = document.getElementById("syncEndpointInput").value.trim();
-      const tab = document.getElementById("sheetTabInput").value.trim() || "Inventory";
-      state.syncUrl = url;
-      state.sheetTab = tab;
-
-      if (!url) {
-        state.sheetConnected = false;
-        saveAll();
-        updateSheetBadge();
-        document.getElementById("syncStatus").textContent = "Enter a Google Apps Script Web App URL.";
-        return;
-      }
-
-      document.getElementById("syncStatus").textContent = "Testing Google Sheet connection...";
-      try {
-        const res = await fetch(buildSheetUrl("ping"), { method: "GET" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        state.sheetConnected = true;
-        saveAll();
-        updateSheetBadge();
-        document.getElementById("syncStatus").textContent = `Connected to "${tab}".`;
-      } catch {
-        state.sheetConnected = false;
-        saveAll();
-        updateSheetBadge();
-        document.getElementById("syncStatus").textContent = "Could not reach Web App. Check URL & deployment access.";
-      }
-    });
-
-    document.getElementById("pushRemoteBtn").addEventListener("click", async () => {
-      state.syncUrl = document.getElementById("syncEndpointInput").value.trim();
-      state.sheetTab = document.getElementById("sheetTabInput").value.trim() || "Inventory";
-      localStorage.setItem(KEYS.remote, JSON.stringify(state.items));
-      saveAll();
-
-      if (!state.syncUrl) {
-        document.getElementById("syncStatus").textContent = `Saved ${state.items.length} SKUs to local mirror (no Sheet URL).`;
-        return;
-      }
-
-      document.getElementById("syncStatus").textContent = `Pushing ${state.items.length} SKUs to "${state.sheetTab}"...`;
-      try {
-        await fetch(buildSheetUrl("push"), {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "push",
-            sheet: state.sheetTab,
-            updatedAt: Date.now(),
-            items: state.items
-          })
-        });
-        state.sheetConnected = true;
-        saveAll();
-        updateSheetBadge();
-        document.getElementById("syncStatus").textContent = `Pushed ${state.items.length} SKUs to "${state.sheetTab}".`;
-      } catch {
-        document.getElementById("syncStatus").textContent = "Push failed. Saved to local mirror.";
-      }
-    });
-
-    document.getElementById("pullRemoteBtn").addEventListener("click", async () => {
-      await pullFromSheet(false);
-    });
-
-    document.getElementById("copyAppsScriptBtn").addEventListener("click", copyAppsScriptCode);
-
-    async function pushToSheet(silent = false) {
-      localStorage.setItem(KEYS.remote, JSON.stringify(state.items));
-      saveAll();
-
-      if (!state.syncUrl) {
-        if (!silent) {
-          document.getElementById("syncStatus").textContent = `Saved ${state.items.length} SKUs to local mirror (no Sheet URL).`;
-        }
-        return;
-      }
-
-      if (!silent) {
-        document.getElementById("syncStatus").textContent = `Pushing ${state.items.length} SKUs to "${state.sheetTab}"...`;
-      }
-      try {
-        await fetch(buildSheetUrl("push"), {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "push",
-            sheet: state.sheetTab,
-            updatedAt: Date.now(),
-            items: state.items
-          })
-        });
-        state.sheetConnected = true;
-        saveAll();
-        updateSheetBadge();
-        if (!silent) {
-          document.getElementById("syncStatus").textContent = `Pushed ${state.items.length} SKUs to "${state.sheetTab}".`;
-        }
-      } catch {
-        if (!silent) {
-          document.getElementById("syncStatus").textContent = "Push failed. Saved to local mirror.";
-        }
-      }
-    }
-
-    async function pullFromSheet(silent = false) {
-      if (state.syncUrl) {
-        if (!silent) {
-          document.getElementById("syncStatus").textContent = `Pulling from "${state.sheetTab}"...`;
-        }
-        try {
-          const res = await fetch(buildSheetUrl("pull"), { method: "GET" });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          const parsed = normalizeSheetItems(data);
-          if (!parsed) throw new Error("Invalid sheet payload");
-          state.items = parsed;
-          state.sheetConnected = true;
-          localStorage.setItem(KEYS.remote, JSON.stringify(state.items));
-          saveAll();
-          updateSheetBadge();
-          applyRoleUI();
-          if (!silent) {
-            document.getElementById("syncStatus").textContent = `Pulled ${parsed.length} SKUs from "${state.sheetTab}".`;
-          }
-          return;
-        } catch {
-          if (!silent) {
-            document.getElementById("syncStatus").textContent = "Sheet pull failed; checking local mirror...";
-          }
-        }
-      }
-
-      const remote = loadJson(KEYS.remote, null);
-      if (!Array.isArray(remote)) {
-        if (!silent) {
-          document.getElementById("syncStatus").textContent = "No Google Sheet response or local mirror found.";
-        }
-        return;
-      }
-      state.items = remote;
-      saveAll();
-      applyRoleUI();
-      if (!silent) {
-        document.getElementById("syncStatus").textContent = `Pulled ${remote.length} SKUs from local mirror.`;
-      }
-    }
-
-    function scheduleAutoPush() {
-      if (!state.autoSync || !state.syncUrl) return;
-      clearTimeout(pushDebounceTimer);
-      pushDebounceTimer = setTimeout(() => {
-        pushToSheet(true);
-      }, 1500);
-    }
-
-    function configureAutoSync() {
-      clearInterval(autoSyncTimer);
-      autoSyncTimer = null;
-      if (state.autoSync && state.syncUrl) {
-        autoSyncTimer = setInterval(() => {
-          pullFromSheet(true);
-        }, 60000);
-      }
-      updateSheetBadge();
-    }
-
-    document.getElementById("autoSyncToggle").addEventListener("change", e => {
-      state.autoSync = Boolean(e.target.checked);
-      state.syncUrl = document.getElementById("syncEndpointInput").value.trim() || state.syncUrl;
-      state.sheetTab = document.getElementById("sheetTabInput").value.trim() || state.sheetTab || "Inventory";
-      saveAll();
-      configureAutoSync();
-      document.getElementById("syncStatus").textContent = state.autoSync
-        ? (state.syncUrl ? "Auto Sync enabled." : "Auto Sync enabled (add a Sheet URL to sync remotely).")
-        : "Auto Sync paused.";
-    });
 
     function formatPeso(n) {
       return "₱" + Number(n || 0).toLocaleString("en-PH");
@@ -1064,29 +775,37 @@ function doPost(e) {
       document.getElementById("pinModal").showModal();
     }
 
-    function applyRoleUI() {
-      const mechActive = state.role === "mechanic" && isMechanicUnlocked();
-      document.querySelectorAll(".mechanic-only").forEach(el => {
-        el.classList.toggle("hidden", !mechActive);
-      });
-      document.querySelectorAll(".customer-only").forEach(el => {
-        el.classList.toggle("hidden", mechActive);
-      });
+    function updateSheetBadge() {
+      const btn = document.getElementById("openSyncBtn");
+      if (!btn) return;
+      const isMech = state.role === "mechanic" && isMechanicUnlocked();
+      const mechCls = isMech ? "" : "hidden";
+      const connected = Boolean(state.sheetConnected && state.syncUrl);
+      btn.className = `mechanic-only ${mechCls} grid h-8 w-8 place-items-center rounded-xl bg-[#0c0e12]/65 hover:bg-[#0c0e12] border border-white/20 ${connected ? "text-emerald-400" : "text-neutral-400"} transition cursor-pointer`.trim();
+      btn.setAttribute("title", connected ? "Google Sheets Sync: Connected" : "Google Sheets Sync: Not connected");
+    }
 
-      const toggleBtn = document.getElementById("modeToggleBtn");
-      if (toggleBtn) {
-        toggleBtn.textContent = mechActive ? "M" : "C";
-        toggleBtn.setAttribute("aria-pressed", String(mechActive));
-        toggleBtn.setAttribute("title", mechActive ? "Mechanic mode (click for Customer)" : "Customer mode (click for Mechanic)");
-        toggleBtn.classList.remove("mode-switch-pop");
-        void toggleBtn.offsetWidth;
-        toggleBtn.classList.add("mode-switch-pop");
-      }
-
-      updateSheetBadge();
-      renderKPIs();
-      updateCartBadge();
-      renderGrid();
+    function renderKPIs() {
+      const strip = document.getElementById("kpiStrip");
+      if (!strip) return;
+      const totalSkus = state.items.length;
+      const lowStock = state.items.filter(i => {
+        const s = Number(i.stock || 0);
+        const m = Number(i.minStock ?? 2);
+        return s > 0 && s <= m;
+      }).length;
+      const outStock = state.items.filter(i => Number(i.stock || 0) <= 0).length;
+      strip.innerHTML = `
+        <button type="button" data-kpi-group="all" class="rounded-xl border border-[#2a3140] bg-[#151820] hover:border-[#ee4d2d]/70 hover:bg-[#1e232e] px-3 py-1.5 text-xs cursor-pointer transition">
+          <span class="text-[#9aa4b5]">SKUs:</span> <strong class="text-white font-mono">${totalSkus}</strong>
+        </button>
+        <button type="button" data-kpi-group="low" class="rounded-xl border border-[#2a3140] bg-[#151820] hover:border-amber-400/70 hover:bg-[#1e232e] px-3 py-1.5 text-xs cursor-pointer transition">
+          <span class="text-[#9aa4b5]">Low:</span> <strong class="text-amber-300 font-mono">${lowStock}</strong>
+        </button>
+        <button type="button" data-kpi-group="out" class="rounded-xl border border-[#2a3140] bg-[#151820] hover:border-red-400/70 hover:bg-[#1e232e] px-3 py-1.5 text-xs cursor-pointer transition">
+          <span class="text-[#9aa4b5]">Out:</span> <strong class="text-red-300 font-mono">${outStock}</strong>
+        </button>
+      `;
     }
 
     function getCartCount() {
@@ -1094,30 +813,163 @@ function doPost(e) {
     }
 
     function updateCartBadge() {
-      const mechActive = state.role === "mechanic" && isMechanicUnlocked();
       const btn = document.getElementById("openCartBtn");
       const badge = document.getElementById("cartCountBadge");
       const count = getCartCount();
-      if (btn) btn.classList.toggle("hidden", mechActive || count <= 0);
+      const mechActive = state.role === "mechanic" && isMechanicUnlocked();
+      if (btn) btn.classList.toggle("hidden", !mechActive && count <= 0);
       if (!badge) return;
       badge.textContent = String(count);
       badge.classList.toggle("hidden", count <= 0);
     }
 
-    function addToCart(itemId) {
-      const item = state.items.find(i => i.id === itemId);
-      if (!item) return;
-      const maxStock = Math.max(0, Number(item.stock || 0));
-      if (maxStock <= 0) {
-        showToast(`${item.sku} is currently out of stock.`);
+    function renderGrid() {
+      const grid = document.getElementById("productGrid");
+      if (!grid) return;
+      const q = String(state.search || "").trim().toLowerCase();
+      const filtered = state.items.filter(item => {
+        const catOk = state.category === "ALL" || String(item.category || "GENERAL").toUpperCase() === state.category;
+        if (!catOk) return false;
+        if (!q) return true;
+        return [item.sku, item.brand, item.name, item.category, item.fitment, item.rack]
+          .filter(Boolean).join(" ").toLowerCase().includes(q);
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-[#2a3140] bg-[#151820] p-8 text-center text-sm text-[#9aa4b5]">No matching parts found.</div>`;
         return;
       }
+
+      const mechActive = state.role === "mechanic" && isMechanicUnlocked();
+      grid.innerHTML = filtered.map((item, idx) => {
+        const stock = Math.max(0, Number(item.stock || 0));
+        const minStock = Math.max(0, Number(item.minStock ?? 2));
+        const statusBadge = stock <= 0
+          ? `<span class="rounded-md border border-red-500/40 bg-red-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-red-300">Out</span>`
+          : stock <= minStock
+            ? `<span class="rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-amber-300">Low (${stock})</span>`
+            : `<span class="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-emerald-300">Stock (${stock})</span>`;
+
+        const fallbackSrc = makeSvgDataUri(item.sku, item.category, item.accent || "#ee4d2d");
+        const title = [item.brand, item.name].filter(Boolean).join(" ").toUpperCase();
+
+        return `
+          <article data-id="${item.id}" style="animation-delay:${Math.min(idx * 35, 210)}ms" class="rounded-2xl border border-[#2a3140] bg-[#151820] overflow-hidden flex flex-col justify-between cursor-pointer">
+            <div>
+              <div class="relative aspect-[16/10] w-full overflow-hidden bg-[#0c0e12] border-b border-[#2a3140]/70">
+                <img src="${fallbackSrc}" alt="${escapeXml(title)}" class="h-full w-full object-cover block ${stock <= 0 ? "opacity-45" : ""}" />
+                ${stock <= 0 ? `
+                  <div class="pointer-events-none absolute inset-0 bg-[#0c0e12]/55 backdrop-blur-[1px] flex items-center justify-center">
+                    <span class="rounded-lg border border-white/25 bg-black/55 px-3 py-1 text-xs font-extrabold tracking-[0.2em] uppercase text-white/95">SOLD OUT</span>
+                  </div>
+                ` : ""}
+                <div class="absolute top-2 left-2 rounded-md bg-[#0c0e12]/85 border border-white/15 px-2 py-0.5 text-[10px] font-mono font-bold text-[#ffb38a]">${escapeXml(item.sku)}</div>
+                <div class="absolute top-2 right-2">${statusBadge}</div>
+              </div>
+              <div class="p-3.5 flex flex-col gap-1.5">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#9aa4b5]">${escapeXml(item.category || "GENERAL")} · ${escapeXml(item.rack || "SHOP")}</div>
+                <h2 class="text-sm font-extrabold text-white leading-snug line-clamp-2 uppercase">${escapeXml(title)}</h2>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-base font-extrabold text-[#ff7357]">${formatPeso(item.price)}</span>
+                  <span class="text-[11px] text-[#9aa4b5]">${escapeXml(item.fitment || "UNIVERSAL")}</span>
+                </div>
+              </div>
+            </div>
+            <div class="px-3.5 pb-3.5 pt-2 border-t border-[#2a3140]/60 flex flex-col gap-2">
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-action="add-cart" ${stock <= 0 ? "disabled" : ""} class="${mechActive ? "flex-1" : "w-full"} rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] disabled:opacity-40 disabled:cursor-not-allowed px-3 py-2 text-xs font-extrabold text-white cursor-pointer">Cart</button>
+                ${mechActive ? `<button type="button" data-action="buy-now" ${stock <= 0 ? "disabled" : ""} class="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed px-3 py-2 text-xs font-extrabold text-white cursor-pointer">Buy</button>` : ""}
+              </div>
+              ${mechActive ? `
+                <div class="flex items-center justify-between gap-1.5">
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-action="dec" class="rounded-lg border border-[#2a3140] bg-[#0c0e12] hover:bg-[#1e232e] px-2.5 py-1 text-xs font-bold text-white cursor-pointer">-</button>
+                    <span class="px-1.5 text-xs font-mono font-bold text-[#ffb38a]">${stock}</span>
+                    <button type="button" data-action="inc" class="rounded-lg border border-[#2a3140] bg-[#0c0e12] hover:bg-[#1e232e] px-2.5 py-1 text-xs font-bold text-white cursor-pointer">+</button>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-action="edit" class="rounded-lg border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer">Edit</button>
+                    <button type="button" data-action="remove" class="rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 px-2.5 py-1 text-[11px] font-bold text-red-300 cursor-pointer">Delete</button>
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderCartModal() {
+      const list = document.getElementById("cartItemsList");
+      const subtotalEl = document.getElementById("cartSubtotal");
+      const checkoutBtn = document.getElementById("checkoutCartBtn");
+      const mechActive = state.role === "mechanic" && isMechanicUnlocked();
+      if (checkoutBtn) {
+        checkoutBtn.classList.toggle("hidden", !mechActive);
+        checkoutBtn.disabled = !state.cart.length;
+        checkoutBtn.classList.toggle("opacity-40", !state.cart.length);
+      }
+      if (!list || !subtotalEl) return;
+      if (!state.cart.length) {
+        list.innerHTML = `<div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/60 p-5 text-center text-xs text-[#9aa4b5]">Your cart is empty.</div>`;
+        subtotalEl.textContent = formatPeso(0);
+        saveAll();
+        updateCartBadge();
+        return;
+      }
+      let subtotal = 0;
+      list.innerHTML = state.cart.map(entry => {
+        const item = state.items.find(i => i.id === entry.id);
+        if (!item) return "";
+        const qty = Math.max(1, Number(entry.qty || 1));
+        const lineTotal = Number(item.price || 0) * qty;
+        subtotal += lineTotal;
+        return `
+          <div data-cart-id="${item.id}" class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/70 p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] font-mono font-bold text-[#ffb38a]">${escapeXml(item.sku)}</div>
+              <div class="text-xs font-bold text-white truncate uppercase">${escapeXml([item.brand, item.name].filter(Boolean).join(" "))}</div>
+              <div class="text-[11px] text-[#9aa4b5]">${formatPeso(item.price)} EACH · <span class="text-[#ff7357] font-semibold">${formatPeso(lineTotal)}</span></div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-cart-action="dec" class="rounded-lg border border-[#2a3140] bg-[#1e232e] px-2 py-1 text-xs font-bold text-white cursor-pointer">-</button>
+              <span class="min-w-[20px] text-center text-xs font-mono font-bold text-white">${qty}</span>
+              <button type="button" data-cart-action="inc" class="rounded-lg border border-[#2a3140] bg-[#1e232e] px-2 py-1 text-xs font-bold text-white cursor-pointer">+</button>
+              <button type="button" data-cart-action="remove" class="rounded-lg border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] font-bold text-red-300 cursor-pointer">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      subtotalEl.textContent = formatPeso(subtotal);
+      saveAll();
+      updateCartBadge();
+    }
+
+    function applyRoleUI() {
+      const mechActive = state.role === "mechanic" && isMechanicUnlocked();
+      document.querySelectorAll(".mechanic-only").forEach(el => el.classList.toggle("hidden", !mechActive));
+      document.querySelectorAll(".customer-only").forEach(el => el.classList.toggle("hidden", mechActive));
+      const toggleBtn = document.getElementById("modeToggleBtn");
+      if (toggleBtn) {
+        toggleBtn.textContent = mechActive ? "M" : "C";
+        toggleBtn.setAttribute("aria-pressed", String(mechActive));
+        toggleBtn.classList.remove("mode-switch-pop");
+        void toggleBtn.offsetWidth;
+        toggleBtn.classList.add("mode-switch-pop");
+      }
+      updateSheetBadge();
+      renderKPIs();
+      updateCartBadge();
+      renderGrid();
+      if (document.getElementById("cartModal")?.open) renderCartModal();
+    }
+
+    function addToCart(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item || Number(item.stock || 0) <= 0) return;
       const existing = state.cart.find(c => c.id === itemId);
       if (existing) {
-        if (existing.qty >= maxStock) {
-          showToast(`Max available stock (${maxStock}) reached for ${item.sku}.`);
-          return;
-        }
+        if (existing.qty >= item.stock) return showToast(`Max stock (${item.stock}) reached for ${item.sku}.`);
         existing.qty += 1;
       } else {
         state.cart.push({ id: itemId, qty: 1 });
@@ -1127,201 +979,194 @@ function doPost(e) {
       showToast(`Added ${item.sku} to cart.`);
     }
 
-    function renderCartModal() {
-      const list = document.getElementById("cartItemsList");
-      const subtotalEl = document.getElementById("cartSubtotal");
-      if (!list || !subtotalEl) return;
-
-      // Prune deleted SKUs
-      const validIds = new Set(state.items.map(i => i.id));
-      state.cart = state.cart.filter(entry => validIds.has(entry.id));
-
-      if (!state.cart.length) {
-        list.innerHTML = `<div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/60 p-5 text-center text-xs text-[#9aa4b5]">Your cart is empty.</div>`;
-        subtotalEl.textContent = formatPeso(0);
-        updateCartBadge();
-        return;
-      }
-
-      let subtotal = 0;
-      list.innerHTML = state.cart.map(entry => {
-        const item = state.items.find(i => i.id === entry.id);
-        if (!item) return "";
-        const qty = Math.max(1, Number(entry.qty || 1));
-        const lineTotal = Number(item.price || 0) * qty;
-        subtotal += lineTotal;
-        const label = [item.brand, item.name].filter(Boolean).join(" ").toUpperCase();
-        return `
-          <div data-cart-id="${item.id}" class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/70 p-2.5 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-[10px] font-mono font-bold text-[#ffb38a]">${escapeXml(String(item.sku || "").toUpperCase())}</div>
-              <div class="text-xs font-bold text-white truncate">${escapeXml(label)}</div>
-              <div class="text-[11px] text-[#9aa4b5]">${formatPeso(item.price)} EACH · <span class="text-[#ff7357] font-semibold">${formatPeso(lineTotal)}</span></div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" data-cart-action="dec" class="rounded-lg border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-2 py-1 text-xs font-bold text-white cursor-pointer">-</button>
-              <span class="min-w-[20px] text-center text-xs font-mono font-bold text-white">${qty}</span>
-              <button type="button" data-cart-action="inc" class="rounded-lg border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-2 py-1 text-xs font-bold text-white cursor-pointer">+</button>
-              <button type="button" data-cart-action="remove" class="rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 px-2 py-1 text-[11px] font-bold text-red-300 cursor-pointer">✕</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      subtotalEl.textContent = formatPeso(subtotal);
+    function buyNowItem(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item || Number(item.stock || 0) <= 0) return;
+      item.stock = Math.max(0, Number(item.stock) - 1);
+      item.updatedAt = Date.now();
+      state.history.unshift({
+        id: "tx-" + Date.now(),
+        sku: item.sku,
+        item: [item.brand, item.name].filter(Boolean).join(" ").toUpperCase(),
+        qty: 1,
+        total: Number(item.price || 0),
+        customer: "MECHANIC POS",
+        date: new Date().toISOString().split("T")[0]
+      });
       saveAll();
-      updateCartBadge();
+      applyRoleUI();
+      showToast(`Bought ${item.sku} (${formatPeso(item.price)}).`);
     }
 
-    function renderKPIs() {
-      const strip = document.getElementById("kpiStrip");
-      if (!strip) return;
-      const totalSkus = state.items.length;
-      const lowStock = state.items.filter(i => {
-        const stock = Number(i.stock || 0);
-        const minStock = Number(i.minStock ?? 2);
-        return stock > 0 && stock <= minStock;
-      }).length;
-      const outStock = state.items.filter(i => Number(i.stock || 0) <= 0).length;
-      strip.innerHTML = `
-        <div class="rounded-xl border border-[#2a3140] bg-[#151820] px-3 py-1.5 text-xs">
-          <span class="text-[#9aa4b5]">SKUs:</span> <strong class="text-white font-mono">${totalSkus}</strong>
-        </div>
-        <div class="rounded-xl border border-[#2a3140] bg-[#151820] px-3 py-1.5 text-xs">
-          <span class="text-[#9aa4b5]">Low:</span> <strong class="text-amber-300 font-mono">${lowStock}</strong>
-        </div>
-        <div class="rounded-xl border border-[#2a3140] bg-[#151820] px-3 py-1.5 text-xs">
-          <span class="text-[#9aa4b5]">Out:</span> <strong class="text-red-300 font-mono">${outStock}</strong>
-        </div>
-      `;
+    function openProductDetail(item) {
+      const stock = Number(item.stock || 0);
+      const minStock = Number(item.minStock ?? 2);
+      const badge = stock <= 0
+        ? { text: "Out of Stock", cls: "bg-red-500/20 text-red-300 border-red-500/40" }
+        : stock <= minStock
+          ? { text: `Low (${stock})`, cls: "bg-amber-500/20 text-amber-300 border-amber-500/40" }
+          : { text: `In Stock (${stock})`, cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" };
+      const titleText = [item.brand, item.name].filter(Boolean).join(" ").toUpperCase();
+      document.getElementById("detailImg").src = makeSvgDataUri(item.sku, item.category, item.accent || "#ee4d2d");
+      document.getElementById("detailSku").textContent = item.sku;
+      document.getElementById("detailName").textContent = titleText;
+      const badgeEl = document.getElementById("detailStockBadge");
+      badgeEl.textContent = badge.text;
+      badgeEl.className = `shrink-0 rounded-lg border px-2 py-0.5 text-[10px] font-extrabold uppercase ${badge.cls}`;
+      document.getElementById("detailPrice").textContent = formatPeso(item.price);
+      document.getElementById("detailMeta").textContent = `★ ${Number(item.rating || 4.9).toFixed(1)}`;
+      document.getElementById("detailCategory").textContent = item.category || "GENERAL";
+      document.getElementById("detailFitment").textContent = item.fitment || "UNIVERSAL";
+      document.getElementById("detailStock").textContent = String(stock);
+      document.getElementById("detailRack").textContent = item.rack || "SHOP";
+      document.getElementById("detailNotes").textContent = item.notes || "NO EXTRA NOTES.";
+      document.getElementById("detailModal").showModal();
     }
 
-    let pendingPhotoDataUrl = "";
-
-    function openAddComposer(prefillSku = "") {
-      document.getElementById("composerTitle").textContent = "Add to Inventory";
-      document.getElementById("editIdInput").value = "";
-      document.getElementById("skuInput").value = prefillSku.toUpperCase();
-      document.getElementById("categoryInput").value = "";
-      document.getElementById("brandInput").value = "";
-      document.getElementById("nameInput").value = "";
-      document.getElementById("priceInput").value = "0";
-      document.getElementById("stockInput").value = "1";
-      document.getElementById("fitmentInput").value = "";
-      pendingPhotoDataUrl = "";
-      document.getElementById("imageFileInput").value = "";
-      document.getElementById("imagePreview").classList.add("hidden");
-      document.getElementById("imagePreviewMeta").textContent = "Using auto SVG badge";
-      document.getElementById("composerModal").showModal();
+    function closeDialogAnimated(dialog) {
+      if (!dialog || !dialog.open || dialog.classList.contains("closing")) return;
+      if (dialog.id === "scanModal") stopScanner();
+      dialog.classList.add("closing");
+      setTimeout(() => {
+        dialog.classList.remove("closing");
+        if (dialog.open) dialog.close();
+      }, 170);
     }
 
-    function updateSearchButtons() {
-      const clearBtn = document.getElementById("clearSearchBtn");
-      const goBtn = document.getElementById("searchGoBtn");
-      const hasText = Boolean(state.search.trim());
-      if (clearBtn) clearBtn.classList.toggle("hidden", !hasText);
-      if (goBtn) goBtn.classList.toggle("hidden", !(state.searchFocused && hasText));
-    }
-
-    function renderGrid() {
-      const grid = document.getElementById("productGrid");
-      if (!grid) return;
-
-      const q = state.search.trim().toLowerCase();
-      const filtered = q
-        ? state.items.filter(item =>
-            String(item.sku || "").toLowerCase().includes(q) ||
-            String(item.name || "").toLowerCase().includes(q) ||
-            String(item.category || "").toLowerCase().includes(q) ||
-            String(item.fitment || "").toLowerCase().includes(q)
-          )
-        : state.items;
-
-      const mechActive = state.role === "mechanic" && isMechanicUnlocked();
-
-      if (!filtered.length) {
-        grid.innerHTML = `
-          <div class="col-span-full rounded-2xl border border-[#2a3140] bg-[#151820] p-8 text-center flex flex-col items-center gap-3">
-            <p class="text-sm font-bold text-white">No matching parts found</p>
-            <p class="text-xs text-[#9aa4b5]">Try a different SKU, part name, or fitment keyword.</p>
-            ${mechActive ? `<button id="emptyAddBtn" type="button" class="rounded-xl bg-[#ee4d2d] hover:bg-[#c9381c] px-4 py-2 text-xs font-extrabold text-white cursor-pointer">Add to Inventory</button>` : ""}
-          </div>
-        `;
-        document.getElementById("emptyAddBtn")?.addEventListener("click", () => openAddComposer(state.search.trim().toUpperCase()));
-        return;
+    // KPI modal
+    document.getElementById("kpiStrip").addEventListener("click", e => {
+      const btn = e.target.closest("[data-kpi-group]");
+      if (!btn) return;
+      const group = btn.dataset.kpiGroup;
+      let items = state.items;
+      let title = `All SKUs (${items.length})`;
+      if (group === "low") {
+        items = state.items.filter(i => Number(i.stock || 0) > 0 && Number(i.stock || 0) <= Number(i.minStock ?? 2));
+        title = `Low Stock (${items.length})`;
+      } else if (group === "out") {
+        items = state.items.filter(i => Number(i.stock || 0) <= 0);
+        title = `Out of Stock (${items.length})`;
       }
-
-      grid.innerHTML = filtered.map(item => {
-        const stock = Number(item.stock || 0);
-        const minStock = Number(item.minStock ?? 2);
-        const stockBadge = stock <= 0
-          ? `<span class="rounded-md border border-red-500/40 bg-red-500/15 px-2 py-0.5 text-[10px] font-bold text-red-300">Out</span>`
-          : stock <= minStock
-            ? `<span class="rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-300">Low: ${stock}</span>`
-            : `<span class="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">Stock: ${stock}</span>`;
-
-        const fallback = makeSvgDataUri(item.sku, item.category, item.accent || "#ee4d2d");
-        const imgSrc = item.imageUrl || fallback;
-        const titleText = [item.brand, item.name].filter(Boolean).join(" ").toUpperCase();
-
-        return `
-          <article data-id="${item.id}" class="group rounded-2xl border border-[#2a3140] bg-[#151820] hover:border-[#ee4d2d]/60 overflow-hidden flex flex-col transition cursor-pointer">
-            <div class="relative aspect-[16/10] w-full overflow-hidden bg-[#0c0e12] border-b border-[#2a3140]">
-              <img src="${imgSrc}" alt="${escapeXml(titleText)}" class="h-full w-full object-cover block" />
-              <div class="absolute top-2.5 left-2.5 rounded-lg bg-[#0c0e12]/85 border border-white/15 px-2 py-0.5 text-[10px] font-mono font-bold text-[#ffb38a]">
-                ${escapeXml(String(item.sku || "").toUpperCase())}
+      document.getElementById("kpiGroupTitle").textContent = title;
+      document.getElementById("kpiGroupList").innerHTML = items.length
+        ? items.map(item => `
+            <button type="button" data-kpi-item-id="${item.id}" class="w-full text-left rounded-xl border border-[#2a3140] bg-[#0c0e12]/75 hover:border-[#ee4d2d]/70 p-3 flex items-center justify-between gap-2 cursor-pointer">
+              <div class="min-w-0">
+                <div class="text-[10px] font-mono font-bold text-[#ffb38a]">${escapeXml(item.sku)}</div>
+                <div class="text-xs font-bold text-white truncate uppercase">${escapeXml([item.brand, item.name].filter(Boolean).join(" "))}</div>
               </div>
-              <div class="absolute top-2.5 right-2.5">
-                ${stockBadge}
-              </div>
-            </div>
-            <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
-              <div class="flex flex-col gap-1">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[#9aa4b5]">${escapeXml(String(item.category || "GENERAL").toUpperCase())}</span>
-                <h2 class="text-sm font-extrabold text-white leading-snug line-clamp-2 uppercase">${escapeXml(titleText)}</h2>
-                <p class="text-[11px] text-[#9aa4b5] truncate uppercase">${escapeXml(String(item.fitment || "UNIVERSAL").toUpperCase())}</p>
-              </div>
-              <div class="flex items-center justify-between gap-2 pt-1 border-t border-[#2a3140]/70">
-                <span class="text-base font-extrabold text-[#ff7357]">${formatPeso(item.price)}</span>
-                <div class="flex items-center gap-1.5">
-                  ${!mechActive ? `
-                  <button type="button" data-action="add-cart" aria-label="Add ${escapeXml(item.sku)} to cart" title="${stock <= 0 ? "Out of stock" : "Add to cart"}" ${stock <= 0 ? "disabled" : ""} class="grid h-8 w-8 place-items-center rounded-lg bg-[#ee4d2d] hover:bg-[#c9381c] disabled:opacity-40 disabled:cursor-not-allowed text-white transition cursor-pointer">
-                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <circle cx="9" cy="20" r="1.5" />
-                      <circle cx="17" cy="20" r="1.5" />
-                      <path d="M3 4h2l2.2 11.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L22 7H6" />
-                    </svg>
-                  </button>` : ""}
-                  <div class="mechanic-only ${mechActive ? "flex" : "hidden"} items-center gap-1">
-                    <button type="button" data-action="dec" class="rounded-lg border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-2 py-1 text-xs font-bold text-white cursor-pointer">-</button>
-                    <button type="button" data-action="inc" class="rounded-lg border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-2 py-1 text-xs font-bold text-white cursor-pointer">+</button>
-                    <button type="button" data-action="edit" class="rounded-lg border border-[#2a3140] bg-[#1e232e] hover:bg-[#2a3140] px-2 py-1 text-[11px] font-bold text-[#ffb38a] cursor-pointer">Edit</button>
-                    <button type="button" data-action="remove" class="rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 px-2 py-1 text-[11px] font-bold text-red-300 cursor-pointer">Del</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    // Header & Mode listeners
-    document.getElementById("openAboutBtn").addEventListener("click", () => {
-      document.getElementById("aboutModal").showModal();
+              <span class="rounded-md border border-[#2a3140] px-2 py-0.5 text-[10px] font-mono font-bold text-white">Stock: ${Number(item.stock || 0)}</span>
+            </button>
+          `).join("")
+        : `<div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/60 p-5 text-center text-xs text-[#9aa4b5]">No items in this group.</div>`;
+      document.getElementById("kpiGroupModal").showModal();
     });
 
-    document.getElementById("openComposerBtn").addEventListener("click", () => {
-      if (!isMechanicUnlocked()) {
-        requestMechanicMode();
-        return;
-      }
-      openAddComposer();
+    document.getElementById("kpiGroupList").addEventListener("click", e => {
+      const btn = e.target.closest("[data-kpi-item-id]");
+      if (!btn) return;
+      const item = state.items.find(i => i.id === btn.dataset.kpiItemId);
+      if (!item) return;
+      closeDialogAnimated(document.getElementById("kpiGroupModal"));
+      setTimeout(() => openProductDetail(item), 180);
     });
 
+    // Grid actions
+    document.getElementById("productGrid").addEventListener("click", e => {
+      const btn = e.target.closest("[data-action]");
+      const card = e.target.closest("[data-id]");
+      const item = state.items.find(i => i.id === card?.dataset.id);
+      if (!item) return;
+      if (!btn) return openProductDetail(item);
+
+      const action = btn.dataset.action;
+      if (action === "add-cart") addToCart(item.id);
+      else if (action === "buy-now") buyNowItem(item.id);
+      else if (action === "inc" || action === "dec") {
+        item.stock = Math.max(0, Number(item.stock || 0) + (action === "inc" ? 1 : -1));
+        saveAll();
+        applyRoleUI();
+      } else if (action === "edit") {
+        document.getElementById("composerTitle").textContent = "Edit SKU";
+        document.getElementById("editIdInput").value = item.id;
+        document.getElementById("skuInput").value = item.sku;
+        document.getElementById("categoryInput").value = item.category || "";
+        document.getElementById("brandInput").value = item.brand || "";
+        document.getElementById("nameInput").value = item.name || "";
+        document.getElementById("priceInput").value = String(item.price || 0);
+        document.getElementById("stockInput").value = String(item.stock || 0);
+        document.getElementById("fitmentInput").value = item.fitment || "";
+        document.getElementById("composerModal").showModal();
+      } else if (action === "remove") {
+        state.items = state.items.filter(i => i.id !== item.id);
+        state.cart = state.cart.filter(c => c.id !== item.id);
+        saveAll();
+        applyRoleUI();
+        showToast(`Removed ${item.sku}.`);
+      }
+    });
+
+    // Cart actions
+    document.getElementById("openCartBtn").addEventListener("click", () => {
+      renderCartModal();
+      document.getElementById("cartModal").showModal();
+    });
+
+    document.getElementById("cartItemsList").addEventListener("click", e => {
+      const btn = e.target.closest("[data-cart-action]");
+      const row = e.target.closest("[data-cart-id]");
+      if (!btn || !row) return;
+      const entry = state.cart.find(c => c.id === row.dataset.cartId);
+      const item = state.items.find(i => i.id === row.dataset.cartId);
+      if (!entry || !item) return;
+      const act = btn.dataset.cartAction;
+      if (act === "inc" && entry.qty < item.stock) entry.qty += 1;
+      else if (act === "dec") entry.qty = Math.max(0, entry.qty - 1);
+      else if (act === "remove") entry.qty = 0;
+      state.cart = state.cart.filter(c => c.qty > 0);
+      renderCartModal();
+    });
+
+    document.getElementById("clearCartBtn").addEventListener("click", () => {
+      state.cart = [];
+      renderCartModal();
+    });
+
+    document.getElementById("checkoutCartBtn").addEventListener("click", () => {
+      if (!(state.role === "mechanic" && isMechanicUnlocked()) || !state.cart.length) return;
+      let units = 0;
+      let total = 0;
+      const today = new Date().toISOString().split("T")[0];
+      state.cart.forEach(entry => {
+        const item = state.items.find(i => i.id === entry.id);
+        if (!item) return;
+        const qty = Math.min(Math.max(0, Number(item.stock || 0)), Math.max(1, Number(entry.qty || 1)));
+        if (qty <= 0) return;
+        item.stock = Math.max(0, Number(item.stock || 0) - qty);
+        const line = Number(item.price || 0) * qty;
+        units += qty;
+        total += line;
+        state.history.unshift({
+          id: "tx-" + Date.now() + "-" + item.id,
+          sku: item.sku,
+          item: [item.brand, item.name].filter(Boolean).join(" ").toUpperCase(),
+          qty,
+          total: line,
+          customer: "MECHANIC CART",
+          date: today
+        });
+      });
+      state.cart = [];
+      saveAll();
+      applyRoleUI();
+      renderCartModal();
+      showToast(`Checked out ${units} unit(s) (${formatPeso(total)}) & updated inventory.`);
+      closeDialogAnimated(document.getElementById("cartModal"));
+    });
+
+    // Role & PIN
     document.getElementById("modeToggleBtn").addEventListener("click", () => {
-      const mechActive = state.role === "mechanic" && isMechanicUnlocked();
-      if (mechActive) {
+      if (state.role === "mechanic" && isMechanicUnlocked()) {
         state.role = "customer";
         saveAll();
         applyRoleUI();
@@ -1341,8 +1186,8 @@ function doPost(e) {
 
     document.getElementById("pinForm").addEventListener("submit", e => {
       e.preventDefault();
-      const val = document.getElementById("pinInput").value.trim();
-      if (val === SHOP_PIN) {
+      const entered = document.getElementById("pinInput").value.trim();
+      if (entered === state.pinCode) {
         state.pinUnlocked = true;
         state.role = "mechanic";
         saveAll();
@@ -1350,59 +1195,21 @@ function doPost(e) {
         applyRoleUI();
         showToast("Mechanic mode unlocked.");
       } else {
-        document.getElementById("pinError").textContent = "Invalid PIN. Try 0303.";
+        document.getElementById("pinError").textContent = "Invalid PIN. Please enter your 4–8 digit shop PIN.";
       }
     });
 
-    // Search listeners
-    const searchInput = document.getElementById("searchInput");
-    searchInput.addEventListener("input", () => {
-      state.search = searchInput.value;
-      updateSearchButtons();
-      renderGrid();
-    });
-    searchInput.addEventListener("focus", () => {
-      state.searchFocused = true;
-      updateSearchButtons();
-    });
-    searchInput.addEventListener("blur", () => {
-      setTimeout(() => {
-        state.searchFocused = false;
-        updateSearchButtons();
-      }, 120);
-    });
-
-    document.getElementById("clearSearchBtn").addEventListener("click", () => {
-      searchInput.value = "";
-      state.search = "";
-      updateSearchButtons();
-      renderGrid();
-    });
-
-    document.getElementById("searchGoBtn").addEventListener("click", () => {
-      state.search = searchInput.value;
-      renderGrid();
-    });
-
-    // Composer photo & submit listeners
-    document.getElementById("imageFileInput").addEventListener("change", e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        pendingPhotoDataUrl = String(reader.result || "");
-        const img = document.getElementById("imagePreview");
-        img.src = pendingPhotoDataUrl;
-        img.classList.remove("hidden");
-        document.getElementById("imagePreviewMeta").textContent = file.name;
-      };
-      reader.readAsDataURL(file);
+    // Composer
+    document.getElementById("openComposerBtn").addEventListener("click", () => {
+      if (!isMechanicUnlocked()) return requestMechanicMode();
+      document.getElementById("composerTitle").textContent = "Add to Inventory";
+      document.getElementById("editIdInput").value = "";
+      document.getElementById("composerForm").reset();
+      document.getElementById("composerModal").showModal();
     });
 
     document.getElementById("composerForm").addEventListener("submit", e => {
       e.preventDefault();
-      const mechActive = state.role === "mechanic" && isMechanicUnlocked();
-
       const editId = document.getElementById("editIdInput").value.trim();
       const sku = document.getElementById("skuInput").value.trim().toUpperCase();
       const category = (document.getElementById("categoryInput").value.trim() || "GENERAL").toUpperCase();
@@ -1410,241 +1217,308 @@ function doPost(e) {
       const name = document.getElementById("nameInput").value.trim().toUpperCase();
       const price = Math.max(0, Number(document.getElementById("priceInput").value || 0));
       const stock = Math.max(0, Number(document.getElementById("stockInput").value || 0));
-      const minStock = 2;
       const fitment = document.getElementById("fitmentInput").value.trim().toUpperCase();
-
       if (!sku || !name) return;
 
       if (editId) {
-        if (!mechActive) return;
         const existing = state.items.find(i => i.id === editId);
-        if (existing) {
-          Object.assign(existing, { sku, category, brand, name, price, stock, minStock, fitment, updatedAt: Date.now() });
-          if (pendingPhotoDataUrl) existing.imageUrl = pendingPhotoDataUrl;
-          showToast(`Updated ${sku}.`);
-        }
+        if (existing) Object.assign(existing, { sku, category, brand, name, price, stock, fitment, updatedAt: Date.now() });
       } else {
         state.items.unshift({
-          id: "sku-" + Date.now(),
-          sku, category, brand, name, price, stock, minStock, fitment,
-          rack: "SHOP", rating: 5.0, likes: 0, notes: "",
-          imageUrl: pendingPhotoDataUrl || "",
-          accent: "#ee4d2d",
-          updatedAt: Date.now()
+          id: "sku-" + Date.now(), sku, category, brand, name, price, stock, minStock: 2,
+          fitment, rack: "SHOP", rating: 5.0, notes: "", accent: "#ee4d2d", updatedAt: Date.now()
         });
-        showToast(`Added ${sku} to inventory.`);
       }
-
       saveAll();
-      scheduleAutoPush();
       document.getElementById("composerModal").close();
       applyRoleUI();
+      showToast(`Saved ${sku}.`);
     });
 
-    // Product Grid delegation
-    function openProductDetail(item) {
-      const stock = Number(item.stock || 0);
-      const minStock = Number(item.minStock ?? 2);
-      const badge = stock <= 0
-        ? { text: "Out of Stock", cls: "bg-red-500/20 text-red-300 border-red-500/40" }
-        : stock <= minStock
-          ? { text: `Low (${stock})`, cls: "bg-amber-500/20 text-amber-300 border-amber-500/40" }
-          : { text: `In Stock (${stock})`, cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" };
-
-      const fallback = makeSvgDataUri(item.sku, item.category, item.accent || "#ee4d2d");
-      const img = document.getElementById("detailImg");
-      const titleText = [item.brand, item.name].filter(Boolean).join(" ").toUpperCase();
-      img.src = item.imageUrl || fallback;
-      img.alt = titleText;
-
-      document.getElementById("detailSku").textContent = String(item.sku || "").toUpperCase();
-      document.getElementById("detailName").textContent = titleText;
-      const badgeEl = document.getElementById("detailStockBadge");
-      badgeEl.textContent = badge.text;
-      badgeEl.className = `shrink-0 rounded-lg border px-2 py-0.5 text-[10px] font-extrabold uppercase ${badge.cls}`;
-      document.getElementById("detailPrice").textContent = formatPeso(item.price);
-      document.getElementById("detailMeta").textContent = `★ ${Number(item.rating || 4.9).toFixed(1)}`;
-      document.getElementById("detailCategory").textContent = String(item.category || "GENERAL").toUpperCase();
-      document.getElementById("detailFitment").textContent = String(item.fitment || "UNIVERSAL").toUpperCase();
-      document.getElementById("detailStock").textContent = `${stock}`;
-      document.getElementById("detailRack").textContent = String(item.rack || "SHOP").toUpperCase();
-      document.getElementById("detailNotes").textContent = String(item.notes || "NO EXTRA NOTES.").toUpperCase();
-
-      document.getElementById("detailModal").showModal();
+    // Appointments & Mechanic Menu
+    function formatDateWithMonthWord(dateStr = "") {
+      if (!dateStr) return "";
+      const parts = String(dateStr).split("-");
+      if (parts.length !== 3) return dateStr;
+      const year = Number(parts[0]);
+      const month = Number(parts[1]) - 1;
+      const day = Number(parts[2]);
+      const dt = new Date(year, month, day);
+      if (Number.isNaN(dt.getTime())) return dateStr;
+      const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+      return `${months[dt.getMonth()]} ${day}, ${year}`;
     }
 
-    document.getElementById("productGrid").addEventListener("click", e => {
-      const btn = e.target.closest("[data-action]");
-      const card = e.target.closest("[data-id]");
-      const item = state.items.find(i => i.id === card?.dataset.id);
-      if (!item) return;
+    function formatTime12Hour(timeStr = "") {
+      if (!timeStr) return "";
+      if (/\b(AM|PM)\b/i.test(timeStr)) return timeStr.toUpperCase();
+      const [hRaw, mRaw = "00"] = timeStr.split(":");
+      const h = Number(hRaw);
+      if (Number.isNaN(h)) return timeStr;
+      return `${h % 12 || 12}:${String(mRaw).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
+    }
 
-      if (!btn) {
-        openProductDetail(item);
-        return;
+    function renderOccupiedAppointments() {
+      const wrap = document.getElementById("apptOccupiedList");
+      if (!wrap) return;
+      wrap.innerHTML = state.appointments.length
+        ? state.appointments.map(a => `<span class="rounded-md border border-[#ee4d2d]/40 bg-[#ee4d2d]/15 px-2 py-0.5 text-[#ffb38a]">${escapeXml(formatDateWithMonthWord(a.date))} · ${escapeXml(formatTime12Hour(a.time))} · ${escapeXml(a.service || "SERVICE")}</span>`).join("")
+        : `<span class="text-[#9aa4b5]">No occupied slots yet.</span>`;
+    }
+
+    const apptPhoneInput = document.getElementById("apptPhoneInput");
+    apptPhoneInput.addEventListener("input", () => {
+      apptPhoneInput.value = apptPhoneInput.value.replace(/\D/g, "").slice(0, 11);
+    });
+
+    document.getElementById("openAppointmentBtn").addEventListener("click", () => {
+      const dateInput = document.getElementById("apptDateInput");
+      const today = new Date().toISOString().split("T")[0];
+      dateInput.min = today;
+      if (!dateInput.value) dateInput.value = today;
+      renderOccupiedAppointments();
+      document.getElementById("appointmentModal").showModal();
+    });
+
+    document.getElementById("appointmentForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const phone = apptPhoneInput.value.replace(/\D/g, "").slice(0, 11);
+      if (phone.length !== 11) {
+        showToast("Contact number must be exactly 11 digits.");
+        return apptPhoneInput.focus();
       }
-
-      const action = btn.dataset.action;
-      if (action === "add-cart") {
-        addToCart(item.id);
-      } else if (action === "inc" || action === "dec") {
-        if (!isMechanicUnlocked()) {
-          requestMechanicMode();
-          return;
-        }
-        const delta = action === "inc" ? 1 : -1;
-        item.stock = Math.max(0, Number(item.stock || 0) + delta);
-        item.updatedAt = Date.now();
-        saveAll();
-        scheduleAutoPush();
-        applyRoleUI();
-      } else if (action === "edit") {
-        if (!isMechanicUnlocked()) {
-          requestMechanicMode();
-          return;
-        }
-        document.getElementById("composerTitle").textContent = "Edit SKU";
-        document.getElementById("editIdInput").value = item.id;
-        document.getElementById("skuInput").value = String(item.sku || "").toUpperCase();
-        document.getElementById("categoryInput").value = String(item.category || "GENERAL").toUpperCase();
-        document.getElementById("brandInput").value = String(item.brand || "").toUpperCase();
-        document.getElementById("nameInput").value = String(item.name || "").toUpperCase();
-        document.getElementById("priceInput").value = String(item.price || 0);
-        document.getElementById("stockInput").value = String(item.stock || 0);
-        document.getElementById("fitmentInput").value = String(item.fitment || "").toUpperCase();
-        pendingPhotoDataUrl = "";
-        document.getElementById("imageFileInput").value = "";
-        document.getElementById("imagePreview").classList.add("hidden");
-        document.getElementById("imagePreviewMeta").textContent = item.imageUrl ? "Photo saved" : "Using auto SVG badge";
-        document.getElementById("composerModal").showModal();
-      } else if (action === "remove") {
-        if (!isMechanicUnlocked()) {
-          requestMechanicMode();
-          return;
-        }
-        state.items = state.items.filter(i => i.id !== item.id);
-        state.cart = state.cart.filter(c => c.id !== item.id);
-        saveAll();
-        scheduleAutoPush();
-        applyRoleUI();
-        showToast(`Removed ${item.sku}.`);
-      }
-    });
-
-    document.getElementById("openCartBtn").addEventListener("click", () => {
-      renderCartModal();
-      document.getElementById("cartModal").showModal();
-    });
-
-    document.getElementById("clearCartBtn").addEventListener("click", () => {
-      state.cart = [];
-      saveAll();
-      renderCartModal();
-    });
-
-    document.getElementById("cartItemsList").addEventListener("click", e => {
-      const btn = e.target.closest("[data-cart-action]");
-      const row = e.target.closest("[data-cart-id]");
-      if (!btn || !row) return;
-      const id = row.dataset.cartId;
-      const entry = state.cart.find(c => c.id === id);
-      const item = state.items.find(i => i.id === id);
-      if (!entry) return;
-
-      const action = btn.dataset.cartAction;
-      if (action === "inc") {
-        const maxStock = Math.max(0, Number(item?.stock || 0));
-        if (entry.qty < maxStock) entry.qty += 1;
-        else showToast(`Max available stock (${maxStock}) reached.`);
-      } else if (action === "dec") {
-        entry.qty -= 1;
-        if (entry.qty <= 0) state.cart = state.cart.filter(c => c.id !== id);
-      } else if (action === "remove") {
-        state.cart = state.cart.filter(c => c.id !== id);
-      }
-      saveAll();
-      renderCartModal();
-    });
-
-    // Sync & Backup
-    document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state.items, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "uptech-inventory.json";
-      a.click();
-      URL.revokeObjectURL(a.href);
-    });
-
-    document.getElementById("importJsonInput").addEventListener("change", e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || "[]"));
-          if (Array.isArray(parsed)) {
-            state.items = parsed;
-            saveAll();
-            applyRoleUI();
-            document.getElementById("syncStatus").textContent = `Imported ${parsed.length} SKUs.`;
-          }
-        } catch {
-          document.getElementById("syncStatus").textContent = "Invalid JSON file.";
-        }
+      const time = `${Number(document.getElementById("apptHourInput").value)}:${document.getElementById("apptMinuteInput").value} ${document.getElementById("apptPeriodInput").value}`;
+      const appt = {
+        id: "appt-" + Date.now(),
+        name: document.getElementById("apptNameInput").value.trim().toUpperCase(),
+        phone,
+        bike: document.getElementById("apptBikeInput").value.trim().toUpperCase(),
+        service: document.getElementById("apptServiceInput").value.trim().toUpperCase(),
+        date: document.getElementById("apptDateInput").value,
+        time,
+        notes: document.getElementById("apptNotesInput").value.trim()
       };
-      reader.readAsText(file);
+      state.appointments.unshift(appt);
+      localStorage.setItem(KEYS.appointments, JSON.stringify(state.appointments));
+      document.getElementById("appointmentForm").reset();
+      closeDialogAnimated(document.getElementById("appointmentModal"));
+      showToast(`Appointment booked for ${formatDateWithMonthWord(appt.date)} at ${appt.time}.`);
     });
 
-    document.getElementById("resetDemoBtn").addEventListener("click", () => {
-      state.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-      saveAll();
-      applyRoleUI();
-      document.getElementById("syncStatus").textContent = "Demo inventory restored.";
-    });
+    let activeMechanicTab = "appointments";
+    let mechanicCalendarMonth = (() => {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), 1);
+    })();
+    let mechanicSelectedDate = "";
 
-    // Scanner
-    let scanStream = null;
-    let scanRaf = 0;
+    function toDateKey(year, monthIndex, day) {
+      return `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    }
 
-    async function applyScannerZoom(value) {
-      const zoom = Math.max(1, Number(value) || 1);
-      const label = document.getElementById("scanZoomLabel");
-      const video = document.getElementById("scanVideo");
-      if (label) label.textContent = `${zoom.toFixed(1)}x`;
+    function renderMechanicCalendar() {
+      const year = mechanicCalendarMonth.getFullYear();
+      const month = mechanicCalendarMonth.getMonth();
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const monthLabel = mechanicCalendarMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 
-      const track = scanStream?.getVideoTracks?.()[0];
-      const caps = track?.getCapabilities?.();
-      if (track && caps?.zoom) {
-        const clamped = Math.min(caps.zoom.max, Math.max(caps.zoom.min, zoom));
-        try {
-          await track.applyConstraints({ advanced: [{ zoom: clamped }] });
-          if (video) video.style.transform = "scale(1)";
-          return;
-        } catch {}
+      const countsByDate = state.appointments.reduce((acc, appt) => {
+        if (!appt?.date) return acc;
+        acc[appt.date] = (acc[appt.date] || 0) + 1;
+        return acc;
+      }, {});
+
+      const cells = [];
+      for (let i = 0; i < firstDay; i++) {
+        cells.push(`<div class="h-8"></div>`);
       }
 
-      // Fallback CSS zoom when hardware zoom isn't supported (e.g., iOS Safari / desktop)
-      if (video) video.style.transform = `scale(${zoom})`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = toDateKey(year, month, day);
+        const count = countsByDate[key] || 0;
+        const isSelected = mechanicSelectedDate === key;
+        const cls = isSelected
+          ? "bg-[#ee4d2d] text-white border-[#ff9d66] font-extrabold"
+          : count > 0
+            ? "bg-[#ee4d2d]/15 text-[#ffb38a] border-[#ee4d2d]/50 font-bold hover:bg-[#ee4d2d]/25"
+            : "bg-[#151820] text-[#9aa4b5] border-[#2a3140]/70 hover:text-white";
+        cells.push(`
+          <button type="button" data-cal-date="${key}" class="relative h-8 rounded-lg border text-[11px] font-mono flex items-center justify-center cursor-pointer transition ${cls}">
+            ${day}
+            ${count > 0 ? `<span class="absolute top-0.5 right-1 h-1.5 w-1.5 rounded-full ${isSelected ? "bg-white" : "bg-[#ff7357]"}"></span>` : ""}
+          </button>
+        `);
+      }
+
+      return `
+        <div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/80 p-2.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" data-cal-nav="prev" class="rounded-lg border border-[#2a3140] bg-[#151820] hover:bg-[#1e232e] px-2 py-1 text-xs font-bold text-white cursor-pointer">‹</button>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold text-white">${escapeXml(monthLabel)}</span>
+              ${mechanicSelectedDate ? `<button type="button" data-cal-clear="true" class="rounded-md bg-[#ee4d2d]/20 border border-[#ee4d2d]/40 px-1.5 py-0.5 text-[10px] font-bold text-[#ffb38a] cursor-pointer">All</button>` : ""}
+            </div>
+            <button type="button" data-cal-nav="next" class="rounded-lg border border-[#2a3140] bg-[#151820] hover:bg-[#1e232e] px-2 py-1 text-xs font-bold text-white cursor-pointer">›</button>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#9aa4b5]">
+            <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1">${cells.join("")}</div>
+        </div>
+      `;
     }
+
+    function renderMechanicPanels() {
+      const apptPanel = document.getElementById("mechanicPanelAppointments");
+      const histPanel = document.getElementById("mechanicPanelHistory");
+      const filteredAppts = mechanicSelectedDate
+        ? state.appointments.filter(a => a.date === mechanicSelectedDate)
+        : state.appointments;
+
+      const listHtml = filteredAppts.length
+        ? filteredAppts.map(a => `
+            <button type="button" data-appt-id="${a.id}" class="w-full text-left rounded-xl border border-[#2a3140] bg-[#0c0e12]/75 hover:border-[#ee4d2d]/70 p-3 flex flex-col gap-1 cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-white uppercase">${escapeXml(a.name)}</span>
+                <span class="rounded-md border border-[#ee4d2d]/40 bg-[#ee4d2d]/15 px-2 py-0.5 text-[10px] font-mono font-bold text-[#ffb38a]">${escapeXml(formatDateWithMonthWord(a.date))} · ${escapeXml(formatTime12Hour(a.time))}</span>
+              </div>
+              <div class="text-[11px] text-[#9aa4b5] uppercase">${escapeXml(a.bike)} — <span class="text-[#ff7357]">${escapeXml(a.service)}</span></div>
+            </button>
+          `).join("")
+        : `<div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/60 p-4 text-center text-xs text-[#9aa4b5]">${mechanicSelectedDate ? `No appointments on ${escapeXml(formatDateWithMonthWord(mechanicSelectedDate))}.` : "No appointments scheduled."}</div>`;
+
+      apptPanel.innerHTML = `${renderMechanicCalendar()}${listHtml}`;
+
+      histPanel.innerHTML = state.history.length
+        ? state.history.map(tx => `
+            <div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/75 p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-mono font-bold text-[#ffb38a]">${escapeXml(tx.sku)} · ${escapeXml(tx.date)}</div>
+                <div class="text-xs font-bold text-white truncate uppercase">${escapeXml(tx.item)}</div>
+                <div class="text-[11px] text-[#9aa4b5]">Qty: ${tx.qty} · ${escapeXml(tx.customer)}</div>
+              </div>
+              <span class="text-sm font-extrabold text-[#ff7357]">${formatPeso(tx.total)}</span>
+            </div>
+          `).join("")
+        : `<div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/60 p-5 text-center text-xs text-[#9aa4b5]">No purchase history yet.</div>`;
+    }
+
+    document.getElementById("openMechanicMenuBtn").addEventListener("click", () => {
+      if (!isMechanicUnlocked()) return requestMechanicMode();
+      renderMechanicPanels();
+      document.getElementById("mechanicMenuModal").showModal();
+    });
+
+    document.getElementById("tabAppointmentsBtn").addEventListener("click", () => {
+      activeMechanicTab = "appointments";
+      document.getElementById("tabAppointmentsBtn").className = "rounded-lg bg-[#ee4d2d] px-3 py-1.5 text-xs font-extrabold text-white cursor-pointer";
+      document.getElementById("tabHistoryBtn").className = "rounded-lg px-3 py-1.5 text-xs font-bold text-[#9aa4b5] hover:text-white cursor-pointer";
+      document.getElementById("mechanicPanelAppointments").classList.remove("hidden");
+      document.getElementById("mechanicPanelHistory").classList.add("hidden");
+    });
+
+    document.getElementById("tabHistoryBtn").addEventListener("click", () => {
+      activeMechanicTab = "history";
+      document.getElementById("tabHistoryBtn").className = "rounded-lg bg-[#ee4d2d] px-3 py-1.5 text-xs font-extrabold text-white cursor-pointer";
+      document.getElementById("tabAppointmentsBtn").className = "rounded-lg px-3 py-1.5 text-xs font-bold text-[#9aa4b5] hover:text-white cursor-pointer";
+      document.getElementById("mechanicPanelHistory").classList.remove("hidden");
+      document.getElementById("mechanicPanelAppointments").classList.add("hidden");
+    });
+
+    document.getElementById("mechanicPanelAppointments").addEventListener("click", e => {
+      const navBtn = e.target.closest("[data-cal-nav]");
+      if (navBtn) {
+        const delta = navBtn.dataset.calNav === "prev" ? -1 : 1;
+        mechanicCalendarMonth = new Date(mechanicCalendarMonth.getFullYear(), mechanicCalendarMonth.getMonth() + delta, 1);
+        return renderMechanicPanels();
+      }
+      if (e.target.closest("[data-cal-clear]")) {
+        mechanicSelectedDate = "";
+        return renderMechanicPanels();
+      }
+      const dateBtn = e.target.closest("[data-cal-date]");
+      if (dateBtn) {
+        const clickedDate = dateBtn.dataset.calDate;
+        mechanicSelectedDate = mechanicSelectedDate === clickedDate ? "" : clickedDate;
+        return renderMechanicPanels();
+      }
+      const btn = e.target.closest("[data-appt-id]");
+      if (!btn) return;
+      const appt = state.appointments.find(a => a.id === btn.dataset.apptId);
+      if (!appt) return;
+      document.getElementById("apptDetailName").textContent = appt.name;
+      document.getElementById("apptDetailDate").textContent = formatDateWithMonthWord(appt.date);
+      document.getElementById("apptDetailTime").textContent = formatTime12Hour(appt.time);
+      document.getElementById("apptDetailPhone").textContent = appt.phone;
+      document.getElementById("apptDetailBike").textContent = appt.bike;
+      document.getElementById("apptDetailService").textContent = appt.service;
+      document.getElementById("apptDetailNotes").textContent = appt.notes || "No additional notes.";
+      document.getElementById("appointmentDetailModal").showModal();
+    });
+
+    document.getElementById("clearMechanicTabBtn").addEventListener("click", () => {
+      if (activeMechanicTab === "appointments") {
+        state.appointments = [];
+        localStorage.setItem(KEYS.appointments, "[]");
+      } else {
+        state.history = [];
+        saveAll();
+      }
+      renderMechanicPanels();
+    });
+
+    // Search & Scanner
+    const searchInput = document.getElementById("searchInput");
+    function updateSearchButtons() {
+      const hasText = Boolean(searchInput.value.trim());
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", !hasText);
+      document.getElementById("searchGoBtn").classList.toggle("hidden", !hasText && !state.searchFocused);
+    }
+    searchInput.addEventListener("input", () => { state.search = searchInput.value; updateSearchButtons(); renderGrid(); });
+    searchInput.addEventListener("focus", () => { state.searchFocused = true; updateSearchButtons(); });
+    searchInput.addEventListener("blur", () => setTimeout(() => { state.searchFocused = false; updateSearchButtons(); }, 120));
+    document.getElementById("clearSearchBtn").addEventListener("click", () => { searchInput.value = ""; state.search = ""; updateSearchButtons(); renderGrid(); });
+    document.getElementById("searchGoBtn").addEventListener("click", () => renderGrid());
+
+    let scanStream = null, scanRaf = 0, scanControls = null, scanHandled = false, scanTarget = "search";
 
     function stopScanner() {
+      scanHandled = true;
       if (scanRaf) cancelAnimationFrame(scanRaf);
       scanRaf = 0;
-      if (scanStream) {
-        scanStream.getTracks().forEach(t => t.stop());
-        scanStream = null;
-      }
-      const zoomInput = document.getElementById("scanZoomRange");
-      const zoomLabel = document.getElementById("scanZoomLabel");
+      if (scanControls?.stop) { try { scanControls.stop(); } catch {} }
+      scanControls = null;
+      if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
       const video = document.getElementById("scanVideo");
-      if (zoomInput) zoomInput.value = "1";
-      if (zoomLabel) zoomLabel.textContent = "1.0x";
-      if (video) video.style.transform = "scale(1)";
+      if (video) { video.srcObject = null; video.style.transform = "scale(1)"; }
+    }
+
+    function applyScannedCode(rawCode) {
+      const code = String(rawCode || "").trim();
+      if (!code) return;
+      const upper = code.toUpperCase();
+      const target = scanTarget;
+      scanTarget = "search";
+      if (target === "composer") {
+        document.getElementById("skuInput").value = upper;
+        stopScanner();
+        closeDialogAnimated(document.getElementById("scanModal"));
+        return showToast(`Scanned SKU ${upper}.`);
+      }
+      const matched = state.items.find(i => i.sku.toUpperCase() === upper || i.id.toUpperCase() === upper);
+      searchInput.value = matched ? matched.sku : code;
+      state.search = searchInput.value;
+      updateSearchButtons();
+      renderGrid();
+      stopScanner();
+      closeDialogAnimated(document.getElementById("scanModal"));
+      if (matched) setTimeout(() => openProductDetail(matched), 180);
     }
 
     async function startScanner() {
       stopScanner();
+      scanHandled = false;
       const video = document.getElementById("scanVideo");
       const status = document.getElementById("scanStatus");
       if (!navigator.mediaDevices?.getUserMedia) {
@@ -1655,48 +1529,33 @@ function doPost(e) {
         scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
         video.srcObject = scanStream;
         await video.play();
-
-        // Configure zoom slider range based on camera capabilities if available
-        const track = scanStream.getVideoTracks?.()[0];
-        const caps = track?.getCapabilities?.();
-        const zoomInput = document.getElementById("scanZoomRange");
-        if (zoomInput) {
-          if (caps?.zoom) {
-            zoomInput.min = String(caps.zoom.min || 1);
-            zoomInput.max = String(Math.min(caps.zoom.max || 3, 5));
-            zoomInput.step = String(caps.zoom.step || 0.1);
-            zoomInput.value = String(caps.zoom.min || 1);
-          } else {
-            zoomInput.min = "1";
-            zoomInput.max = "3";
-            zoomInput.step = "0.1";
-            zoomInput.value = "1";
-          }
-          applyScannerZoom(zoomInput.value);
-        }
-
         if ("BarcodeDetector" in window) {
-          const detector = new BarcodeDetector({ formats: ["qr_code", "ean_13", "code_128", "upc_a"] });
+          const detector = new BarcodeDetector({ formats: ["qr_code", "ean_13", "code_128", "code_39", "upc_a"] });
           status.textContent = "Scanning...";
+          let busy = false;
           const tick = async () => {
-            if (!scanStream) return;
-            try {
-              const codes = await detector.detect(video);
-              if (codes?.[0]?.rawValue) {
-                const code = codes[0].rawValue.trim();
-                searchInput.value = code;
-                state.search = code;
-                updateSearchButtons();
-                renderGrid();
-                document.getElementById("scanModal").close();
-                return;
-              }
-            } catch {}
+            if (scanHandled || !scanStream) return;
+            if (!busy && video.readyState >= 2) {
+              busy = true;
+              try {
+                const codes = await detector.detect(video);
+                const raw = codes?.find(c => c?.rawValue)?.rawValue?.trim();
+                if (raw && !scanHandled) { scanHandled = true; return applyScannedCode(raw); }
+              } catch {}
+              busy = false;
+            }
             scanRaf = requestAnimationFrame(tick);
           };
           scanRaf = requestAnimationFrame(tick);
+        } else if (window.ZXingBrowser?.BrowserMultiFormatReader) {
+          status.textContent = "Scanning (ZXing)...";
+          const reader = new window.ZXingBrowser.BrowserMultiFormatReader();
+          scanControls = await reader.decodeFromStream(scanStream, video, result => {
+            const raw = result?.getText?.()?.trim();
+            if (raw && !scanHandled) { scanHandled = true; applyScannedCode(raw); }
+          });
         } else {
-          status.textContent = "Enter SKU below.";
+          status.textContent = "Camera active — enter SKU below.";
         }
       } catch {
         status.textContent = "Camera blocked. Enter SKU below.";
@@ -1704,49 +1563,201 @@ function doPost(e) {
     }
 
     document.getElementById("openScanBtn").addEventListener("click", () => {
+      scanTarget = "search";
       document.getElementById("manualBarcodeInput").value = "";
       document.getElementById("scanModal").showModal();
       startScanner();
     });
 
-    document.getElementById("scanZoomRange").addEventListener("input", e => {
-      applyScannerZoom(e.target.value);
+    document.getElementById("composerScanSkuBtn").addEventListener("click", () => {
+      scanTarget = "composer";
+      document.getElementById("manualBarcodeInput").value = document.getElementById("skuInput").value.trim();
+      document.getElementById("scanModal").showModal();
+      startScanner();
     });
 
-    // Modal close buttons
-    function closeDialogAnimated(dialog) {
-      if (!dialog || !dialog.open || dialog.classList.contains("closing")) return;
-      if (dialog.id === "scanModal") stopScanner();
-      dialog.classList.add("closing");
-      setTimeout(() => {
-        dialog.classList.remove("closing");
-        if (dialog.open) dialog.close();
-      }, 170);
+    document.getElementById("manualScanForm").addEventListener("submit", e => {
+      e.preventDefault();
+      applyScannedCode(document.getElementById("manualBarcodeInput").value);
+    });
+
+    document.getElementById("scanZoomRange").addEventListener("input", e => {
+      const z = Number(e.target.value || 1);
+      document.getElementById("scanZoomLabel").textContent = `${z.toFixed(1)}x`;
+      document.getElementById("scanVideo").style.transform = `scale(${z})`;
+    });
+
+    // Modals & Header triggers
+    document.getElementById("openAboutBtn").addEventListener("click", () => document.getElementById("aboutModal").showModal());
+    document.getElementById("openSyncBtn").addEventListener("click", () => {
+      document.getElementById("syncEndpointInput").value = state.syncUrl;
+      document.getElementById("autoSyncToggle").checked = state.autoSync;
+      document.getElementById("mechanicPinChangeInput").value = "";
+      document.getElementById("syncModal").showModal();
+    });
+
+    const mechanicPinChangeInput = document.getElementById("mechanicPinChangeInput");
+    mechanicPinChangeInput.addEventListener("input", () => {
+      mechanicPinChangeInput.value = mechanicPinChangeInput.value.replace(/\D/g, "").slice(0, 8);
+    });
+
+    document.getElementById("saveMechanicPinBtn").addEventListener("click", () => {
+      const nextPin = mechanicPinChangeInput.value.replace(/\D/g, "").slice(0, 8);
+      if (nextPin.length < 4 || nextPin.length > 8) {
+        document.getElementById("syncStatus").textContent = "PIN must be 4 to 8 digits.";
+        return mechanicPinChangeInput.focus();
+      }
+      state.pinCode = nextPin;
+      state.pinEnabled = true;
+      saveAll();
+      mechanicPinChangeInput.value = "";
+      document.getElementById("syncStatus").textContent = `Mechanic PIN updated (${nextPin.length} digits).`;
+      showToast("Mechanic dashboard PIN updated.");
+    });
+    document.getElementById("connectSheetBtn").addEventListener("click", () => {
+      state.syncUrl = document.getElementById("syncEndpointInput").value.trim();
+      state.sheetTab = "";
+      state.sheetConnected = Boolean(state.syncUrl);
+      saveAll();
+      updateSheetBadge();
+      document.getElementById("syncStatus").textContent = state.sheetConnected ? "Connected." : "Enter a Web App URL.";
+    });
+    const APPS_SCRIPT_TEMPLATE = `function doGet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheets()[0];
+  var data = sheet.getDataRange().getValues();
+  var items = [];
+  if (data.length > 1) {
+    var headers = data[0];
+    items = data.slice(1).map(function(row) {
+      var obj = {};
+      headers.forEach(function(h, i) { obj[h] = row[i]; });
+      return obj;
+    });
+  }
+  var histSheet = ss.getSheetByName("Purchase History");
+  var history = [];
+  if (histSheet) {
+    var hData = histSheet.getDataRange().getValues();
+    if (hData.length > 1) {
+      var hHeaders = hData[0];
+      history = hData.slice(1).map(function(row) {
+        var obj = {};
+        hHeaders.forEach(function(h, i) { obj[h] = row[i]; });
+        return obj;
+      });
     }
+  }
+  return ContentService.createTextOutput(JSON.stringify({ items: items, history: history })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var payload = JSON.parse(e.postData.contents || "{}");
+
+  // Inventory tab (first/blank sheet)
+  var sheet = ss.getSheets()[0];
+  var items = payload.items || [];
+  sheet.clearContents();
+  var headers = ["id","sku","brand","name","category","price","stock","minStock","fitment","rack","rating","notes","accent","updatedAt"];
+  var rows = [headers].concat(items.map(function(it) {
+    return headers.map(function(h) { return it[h] !== undefined ? it[h] : ""; });
+  }));
+  if (rows.length) sheet.getRange(1, 1, rows.length, headers.length).setValues(rows);
+
+  // Separate Purchase History tab
+  if (Array.isArray(payload.history)) {
+    var histSheet = ss.getSheetByName("Purchase History") || ss.insertSheet("Purchase History");
+    histSheet.clearContents();
+    var hHeaders = ["id","date","sku","item","qty","total","customer"];
+    var hRows = [hHeaders].concat(payload.history.map(function(tx) {
+      return hHeaders.map(function(h) { return tx[h] !== undefined ? tx[h] : ""; });
+    }));
+    if (hRows.length) histSheet.getRange(1, 1, hRows.length, hHeaders.length).setValues(hRows);
+  }
+
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, count: items.length, historyCount: (payload.history || []).length })).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    document.getElementById("pushRemoteBtn").addEventListener("click", async () => {
+      if (!state.syncUrl) {
+        document.getElementById("syncStatus").textContent = "Connect a Web App URL first.";
+        return;
+      }
+      try {
+        document.getElementById("syncStatus").textContent = "Pushing inventory & purchase history...";
+        await fetch(state.syncUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ items: state.items, history: state.history })
+        });
+        document.getElementById("syncStatus").textContent = "Pushed Inventory & Purchase History tabs!";
+        showToast("Synced inventory & purchase history to Google Sheets.");
+      } catch {
+        document.getElementById("syncStatus").textContent = "Push failed. Check Web App URL.";
+      }
+    });
+
+    document.getElementById("pullRemoteBtn").addEventListener("click", async () => {
+      if (!state.syncUrl) {
+        document.getElementById("syncStatus").textContent = "Connect a Web App URL first.";
+        return;
+      }
+      try {
+        document.getElementById("syncStatus").textContent = "Pulling from Google Sheets...";
+        const res = await fetch(state.syncUrl);
+        const data = await res.json();
+        if (Array.isArray(data.items) && data.items.length) state.items = data.items;
+        if (Array.isArray(data.history)) state.history = data.history;
+        saveAll();
+        applyRoleUI();
+        document.getElementById("syncStatus").textContent = "Pulled Inventory & Purchase History!";
+        showToast("Updated from Google Sheets.");
+      } catch {
+        document.getElementById("syncStatus").textContent = "Pull failed. Check Web App URL.";
+      }
+    });
+
+    document.getElementById("copyScriptBtn").addEventListener("click", () => {
+      const ta = document.createElement("textarea");
+      ta.value = APPS_SCRIPT_TEMPLATE;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        document.getElementById("syncStatus").textContent = "Code copied! Paste in Extensions → Apps Script.";
+        showToast("Apps Script code copied for your new sheet.");
+      } catch {
+        document.getElementById("syncStatus").textContent = "Copy failed. Please try again.";
+      }
+      document.body.removeChild(ta);
+    });
+    document.getElementById("autoSyncToggle").addEventListener("change", e => {
+      state.autoSync = Boolean(e.target.checked);
+      saveAll();
+    });
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      state.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      saveAll();
+      applyRoleUI();
+      document.getElementById("syncStatus").textContent = "Demo inventory restored.";
+    });
 
     document.querySelectorAll("[data-close]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const id = btn.dataset.close;
-        closeDialogAnimated(document.getElementById(id));
-      });
+      btn.addEventListener("click", () => closeDialogAnimated(document.getElementById(btn.dataset.close)));
     });
-
-    // Close modals when clicking outside the panel (on the backdrop)
     document.querySelectorAll("dialog.modal-shell").forEach(dialog => {
-      dialog.addEventListener("click", e => {
-        if (e.target === dialog) {
-          closeDialogAnimated(dialog);
-        }
-      });
+      dialog.addEventListener("click", e => { if (e.target === dialog) closeDialogAnimated(dialog); });
     });
-
-    document.getElementById("scanModal").addEventListener("close", stopScanner);
+    document.getElementById("scanModal").addEventListener("close", () => { scanTarget = "search"; stopScanner(); });
     document.getElementById("toastDismiss").addEventListener("click", () => document.getElementById("toastBanner").classList.add("hidden"));
 
-    // Boot
     applyRoleUI();
     updateSearchButtons();
-    configureAutoSync();
   </script>
 </body>
 </html>
