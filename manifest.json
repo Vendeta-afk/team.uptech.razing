@@ -2,7 +2,7 @@
 "name": "Uptech Razing",
 "short_name": "Uptech Razing",
 "description": "Uptech Razing motorcycle parts inventory, barcode scanner, and service appointments.",
-"start_url": "./index.html",
+"start_url": "./",
 "scope": "./",
 "display": "standalone",
 "display_override": ["standalone", "minimal-ui"],
@@ -12,19 +12,19 @@
 "categories": ["shopping", "automotive", "utilities"],
 "icons": [
 {
-"src": "./uptech-razing-logo.svg",
+"src": "./uptech-razing-logo.svg?v=3",
 "sizes": "120x120",
 "type": "image/svg+xml",
 "purpose": "any"
 },
 {
-"src": "./uptech-razing-logo.svg",
+"src": "./uptech-razing-logo.svg?v=3",
 "sizes": "192x192",
 "type": "image/svg+xml",
 "purpose": "any"
 },
 {
-"src": "./uptech-razing-logo.svg",
+"src": "./uptech-razing-logo.svg?v=3",
 "sizes": "512x512",
 "type": "image/svg+xml",
 "purpose": "any maskable"
