@@ -1,11 +1,11 @@
 /* Service Worker for Uptech Razing PWA */
-const CACHE_NAME = "uptech-razing-v3";
+const CACHE_NAME = "uptech-razing-v5";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./app.js?v=3",
-  "./app.json?v=3",
-  "./uptech-razing-logo.svg?v=3"
+  "./app.js?v=5",
+  "./app.json?v=5",
+  "./uptech_razing_logo.dvg?v=5"
 ];
 
 self.addEventListener("install", event => {
