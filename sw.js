@@ -1,10 +1,11 @@
 /* Service Worker for Uptech Razing PWA */
-const CACHE_NAME = "uptech-razing-v1";
+const CACHE_NAME = "uptech-razing-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./app.json",
-  "./uptech-razing-logo.svg"
+  "./app.js?v=3",
+  "./app.json?v=3",
+  "./uptech-razing-logo.svg?v=3"
 ];
 
 self.addEventListener("install", event => {
@@ -36,6 +37,21 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+
+  if (event.request.mode === "navigate" || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/")) {
+    event.respondWith(
+      fetch(event.request)
+        .then(response => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then(cached => {
