@@ -9,9 +9,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Uptech Razing" />
   <meta name="application-name" content="Uptech Razing" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="120x120" href="./uptech-razing-logo.svg" />
-  <link rel="icon" type="image/svg+xml" href="./uptech-razing-logo.svg" />
-  <link id="shortcutManifest" rel="manifest" href="./app.json" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./uptech-razing-logo.svg?v=3" />
+  <link id="faviconSvg" rel="icon" type="image/svg+xml" href="./uptech-razing-logo.svg?v=3" />
+  <link id="shortcutManifest" rel="manifest" href="./app.json?v=3" />
+  <script src="./app.js?v=3" defer></script>
   <title>Uptech Razing — Moto Parts Inventory</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
@@ -911,23 +912,23 @@
 
   <script>
     const KEYS = {
-      items: "uptech_items_v1",
-      cart: "uptech_cart_v1",
-      appointments: "uptech_appointments_v1",
-      history: "uptech_history_v1",
-      accounts: "uptech_accounts_v1",
-      currentUser: "uptech_current_user_v1",
-      role: "uptech_role_v1",
-      pinCode: "uptech_pin_code_v1",
-      pinEnabled: "uptech_pin_enabled_v1",
-      pinUnlocked: "uptech_pin_unlocked_v1",
-      sessionExpiresAt: "uptech_session_expires_at_v1",
-      syncUrl: "uptech_sync_url_v1",
-      syncSecret: "uptech_sync_secret_v1",
-      sheetTab: "uptech_sheet_tab_v1",
-      sheetConnected: "uptech_sheet_connected_v1",
-      autoSync: "uptech_auto_sync_v1",
-      deletedItems: "uptech_deleted_items_v1"
+      items: "uptech_items_v2",
+      cart: "uptech_cart_v2",
+      appointments: "uptech_appointments_v2",
+      history: "uptech_history_v2",
+      accounts: "uptech_accounts_v2",
+      currentUser: "uptech_current_user_v2",
+      role: "uptech_role_v2",
+      pinCode: "uptech_pin_code_v2",
+      pinEnabled: "uptech_pin_enabled_v2",
+      pinUnlocked: "uptech_pin_unlocked_v2",
+      sessionExpiresAt: "uptech_session_expires_at_v2",
+      syncUrl: "uptech_sync_url_v2",
+      syncSecret: "uptech_sync_secret_v2",
+      sheetTab: "uptech_sheet_tab_v2",
+      sheetConnected: "uptech_sheet_connected_v2",
+      autoSync: "uptech_auto_sync_v2",
+      deletedItems: "uptech_deleted_items_v2"
     };
 
     const DEFAULT_SHOP_PIN = "0303";
@@ -3080,7 +3081,24 @@ function doPost(e) {
     function registerInstallServiceWorker() {
       if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
       try {
-        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=2", { scope: "./" }).then(reg => {
+          reg.update().catch(() => {});
+        }).catch(() => {});
+      } catch {}
+    }
+
+    async function purgeLegacyCaches() {
+      try {
+        [
+          "uptech_items_v1", "uptech_cart_v1", "uptech_appointments_v1",
+          "uptech_history_v1", "uptech_accounts_v1", "uptech_deleted_items_v1"
+        ].forEach(k => localStorage.removeItem(k));
+        if ("caches" in window) {
+          const names = await caches.keys();
+          await Promise.all(
+            names.filter(n => n !== "uptech-razing-v2").map(n => caches.delete(n))
+          );
+        }
       } catch {}
     }
 
@@ -3088,21 +3106,29 @@ function doPost(e) {
       const svgLogo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120"><defs><linearGradient id="badgeBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#171b24"/><stop offset="100%" stop-color="#0c0e12"/></linearGradient><linearGradient id="racingAccent" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff6b42"/><stop offset="100%" stop-color="#ee4d2d"/></linearGradient></defs><rect x="6" y="6" width="108" height="108" rx="26" fill="url(#badgeBg)" stroke="#ff4d2d" stroke-opacity="0.65" stroke-width="3"/><g transform="translate(14, 21) scale(3.05)"><path d="M8.5 23L6.5 17.5L8.5 15.5L10.5 17.5L8.5 23Z" fill="url(#racingAccent)"/><path d="M8.5 18V3.5M8.5 3.5L2.5 11.5L7.5 9.5L8.5 3.5ZM8.5 3.5L14.5 11.5L9.5 9.5L8.5 3.5Z" fill="url(#racingAccent)" stroke="url(#racingAccent)" stroke-width="1.6" stroke-linejoin="round"/><g transform="skewX(-14) translate(6, 0)"><rect x="13" y="4" width="3.2" height="3.2" fill="#ffffff"/><rect x="19.4" y="4" width="3.2" height="3.2" fill="#ffffff"/><rect x="16.2" y="7.2" width="3.2" height="3.2" fill="#ff5a2a"/><rect x="22.6" y="7.2" width="3.2" height="3.2" fill="#ff5a2a"/><rect x="13" y="10.4" width="3.2" height="3.2" fill="#ff5a2a"/><rect x="19.4" y="10.4" width="3.2" height="3.2" fill="#ff5a2a"/><rect x="13" y="16.8" width="3.2" height="3.2" fill="#ffffff"/><rect x="19.4" y="16.8" width="3.2" height="3.2" fill="#ffffff"/></g></g></svg>`;
       const svgUri = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svgLogo)}`;
 
-      const appleIcon = document.getElementById("appleTouchIcon");
-      if (appleIcon) appleIcon.href = "./uptech-razing-logo.svg";
+      const [png180, png192, png512] = await Promise.all([
+        rasterizeSvgToPngDataUrl(svgLogo, 180),
+        rasterizeSvgToPngDataUrl(svgLogo, 192),
+        rasterizeSvgToPngDataUrl(svgLogo, 512)
+      ]);
 
+      // iOS Home Screen icon (single-file inline PNG/SVG fallback)
+      const appleIcon = document.getElementById("appleTouchIcon");
+      if (appleIcon) appleIcon.href = png180 || svgUri;
+
+      const favicon = document.getElementById("faviconSvg");
+      if (favicon) favicon.href = svgUri;
+
+      // Android / Chrome Web App Manifest (single-file inline data URI)
       const manifestLink = document.getElementById("shortcutManifest");
-      if (manifestLink && window.location.protocol === "file:") {
-        const [png192, png512] = await Promise.all([
-          rasterizeSvgToPngDataUrl(svgLogo, 192),
-          rasterizeSvgToPngDataUrl(svgLogo, 512)
-        ]);
+      if (manifestLink) {
         const manifest = {
           name: "Uptech Razing",
           short_name: "Uptech Razing",
-          start_url: "./index.html",
+          start_url: "./",
           scope: "./",
           display: "standalone",
+          display_override: ["standalone", "minimal-ui"],
           orientation: "portrait-primary",
           background_color: "#0c0e12",
           theme_color: "#0c0e12",
@@ -3112,14 +3138,10 @@ function doPost(e) {
             { src: png512 || svgUri, sizes: "512x512", type: "image/png", purpose: "any maskable" }
           ]
         };
-        try {
-          const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-          manifestLink.href = URL.createObjectURL(blob);
-        } catch {
-          manifestLink.href = `data:application/manifest+json;charset=UTF-8,${encodeURIComponent(JSON.stringify(manifest))}`;
-        }
+        manifestLink.href = `data:application/manifest+json;charset=UTF-8,${encodeURIComponent(JSON.stringify(manifest))}`;
       }
 
+      await purgeLegacyCaches();
       registerInstallServiceWorker();
     }
 
