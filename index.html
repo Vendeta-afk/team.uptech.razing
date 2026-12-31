@@ -1844,9 +1844,72 @@
       };
       state.appointments.unshift(appt);
       localStorage.setItem(KEYS.appointments, JSON.stringify(state.appointments));
+
       document.getElementById("appointmentForm").reset();
       closeDialogAnimated(document.getElementById("appointmentModal"));
-      showToast(`Appointment booked for ${formatDateWithMonthWord(appt.date)} at ${appt.time}.`);
+
+      const apptFormUrl = localStorage.getItem("uptech_appt_form_url_v2") || "";
+
+      // Workaround A: Optional Google Form endpoint (no Apps Script key or deployment needed)
+      if (apptFormUrl) {
+        const fd = new URLSearchParams({
+          "entry.name": appt.name,
+          "entry.phone": appt.phone,
+          "entry.bike": appt.bike,
+          "entry.service": appt.service,
+          "entry.date": appt.date,
+          "entry.time": appt.time,
+          "entry.notes": appt.notes
+        });
+        fetch(apptFormUrl, { method: "POST", mode: "no-cors", body: fd })
+          .then(() => showToast(`Appointment sent via Google Form for ${formatDateWithMonthWord(appt.date)} at ${appt.time}.`))
+          .catch(() => showToast("Saved locally, could not reach Google Form."));
+        return;
+      }
+
+      // Workaround B: Send public booking to Google Sheets via POST (with GET fallback if blocked)
+      if (state.syncUrl) {
+        const bodyStr = JSON.stringify({
+          action: "bookAppointment",
+          appointment: appt
+        });
+        fetch(state.syncUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: bodyStr
+        })
+          .then(res => res.text())
+          .then(text => {
+            let data = null;
+            try { data = JSON.parse(text); } catch {}
+            if (data && data.ok === false) {
+              showToast(`Booking saved locally, but Sheet rejected: ${data.error || "Invalid Sync Key. Redeploy Code.gs as New version."}`);
+            } else {
+              showToast(`Appointment booked & synced for ${formatDateWithMonthWord(appt.date)} at ${appt.time}.`);
+            }
+          })
+          .catch(() => {
+            const params = new URLSearchParams({
+              action: "bookAppointment",
+              id: appt.id,
+              name: appt.name,
+              phone: appt.phone,
+              bike: appt.bike,
+              service: appt.service,
+              date: appt.date,
+              time: appt.time,
+              notes: appt.notes
+            });
+            fetch(`${state.syncUrl}${state.syncUrl.includes("?") ? "&" : "?"}${params.toString()}`, {
+              method: "GET",
+              mode: "no-cors"
+            })
+              .then(() => showToast(`Appointment sent for ${formatDateWithMonthWord(appt.date)} at ${appt.time}.`))
+              .catch(() => showToast("Saved locally, could not reach Google Sheet."));
+          });
+      } else {
+        showToast(`Appointment booked locally for ${formatDateWithMonthWord(appt.date)} at ${appt.time}.`);
+      }
     });
 
     let activeMechanicTab = "appointments";
@@ -2673,9 +2736,30 @@ function writeSheetObjects_(sheet, headers, list) {
 }
 
 function doGet(e) {
-  var key = (e && e.parameter && e.parameter.key) || "";
-  var authorized = isAuthorized_(key);
+  var params = (e && e.parameter) || {};
   var tabs = ensureSheetTabs_();
+
+  // Public GET booking fallback (no private Sync Key required)
+  if (params.action === "bookAppointment") {
+    tabs.appointments.appendRow([
+      params.id || ("appt-" + Date.now()),
+      params.name || "",
+      params.phone || "",
+      params.bike || "",
+      params.service || "",
+      params.date || "",
+      params.time || "",
+      params.notes || ""
+    ]);
+    return ContentService.createTextOutput(JSON.stringify({
+      ok: true,
+      booked: true,
+      via: "doGet"
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+
+  var key = params.key || "";
+  var authorized = isAuthorized_(key);
   var payload = {
     ok: true,
     connected: true,
@@ -2694,6 +2778,26 @@ function doGet(e) {
 function doPost(e) {
   var tabs = ensureSheetTabs_();
   var payload = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+
+  // Allow customers to append a new appointment without the private Sync Key
+  if (payload.action === "bookAppointment" && payload.appointment) {
+    var appt = payload.appointment;
+    tabs.appointments.appendRow([
+      appt.id || ("appt-" + Date.now()),
+      appt.name || "",
+      appt.phone || "",
+      appt.bike || "",
+      appt.service || "",
+      appt.date || "",
+      appt.time || "",
+      appt.notes || ""
+    ]);
+    return ContentService.createTextOutput(JSON.stringify({
+      ok: true,
+      booked: true
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+
   var providedKey = String(payload.key || (e && e.parameter && e.parameter.key) || "").trim();
   if (!isAuthorized_(providedKey)) {
     return ContentService.createTextOutput(JSON.stringify({
