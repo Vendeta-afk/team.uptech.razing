@@ -1741,6 +1741,7 @@
       document.getElementById("composerModal").close();
       applyRoleUI();
       showToast(`Saved ${sku}.`);
+      scheduleAutoSyncPush(600);
     });
 
     // Appointments & Mechanic Menu
@@ -2150,6 +2151,7 @@
       } else {
         state.history = [];
         saveAll();
+        scheduleAutoSyncPush(400);
       }
       renderMechanicPanels();
     });
@@ -3013,6 +3015,7 @@ function doPost(e) {
         }
         saveAll();
         applyRoleUI();
+        scheduleAutoSyncPush(600);
         return;
       }
 
@@ -3276,6 +3279,90 @@ function doPost(e) {
     }
 
     autoPullPublicCatalog();
+
+    // Auto-sync helpers: debounced push for mechanic edits + background pull for other devices
+    let autoSyncPushTimer = null;
+    let isAutoPulling = false;
+
+    function scheduleAutoSyncPush(delayMs = 900) {
+      if (!state.syncUrl) return;
+      const mechActive = state.role === "mechanic" && isMechanicUnlocked();
+      if (!state.autoSync && !mechActive) return;
+      if (autoSyncPushTimer) clearTimeout(autoSyncPushTimer);
+      autoSyncPushTimer = setTimeout(() => {
+        pushToGoogleSheets({ silent: true }).catch(() => {});
+      }, delayMs);
+    }
+
+    async function backgroundSyncPull() {
+      if (!state.syncUrl || isAutoPulling) return;
+      if (document.visibilityState === "hidden") return;
+      isAutoPulling = true;
+      try {
+        const pullUrl = state.syncSecret
+          ? `${state.syncUrl}${state.syncUrl.includes("?") ? "&" : "?"}key=${encodeURIComponent(state.syncSecret)}`
+          : state.syncUrl;
+        const res = await fetch(pullUrl, { cache: "no-store" });
+        const data = await res.json();
+        if (!data || data.ok === false) return;
+
+        let changed = false;
+        if (Array.isArray(data.items)) {
+          const merged = mergeRemoteItems(data.items);
+          const prevSig = JSON.stringify(state.items.map(i => [i.id, i.sku, i.stock, i.price, i.updatedAt]));
+          const nextSig = JSON.stringify(merged.map(i => [i.id, i.sku, i.stock, i.price, i.updatedAt]));
+          if (prevSig !== nextSig) {
+            state.items = merged;
+            changed = true;
+          }
+        }
+        if (Array.isArray(data.history)) {
+          const prevHist = JSON.stringify(state.history);
+          const nextHist = JSON.stringify(data.history);
+          if (prevHist !== nextHist) {
+            state.history = data.history;
+            changed = true;
+          }
+        }
+        if (Array.isArray(data.appointments)) {
+          const prevAppt = JSON.stringify(state.appointments);
+          const nextAppt = JSON.stringify(data.appointments);
+          if (prevAppt !== nextAppt) {
+            state.appointments = data.appointments;
+            localStorage.setItem(KEYS.appointments, JSON.stringify(state.appointments));
+            changed = true;
+          }
+        }
+        if (Array.isArray(data.accounts)) {
+          state.accounts = data.accounts;
+        }
+        if (changed) {
+          state.sheetConnected = true;
+          saveAll();
+          applyRoleUI();
+          if (document.getElementById("mechanicMenuModal")?.open) {
+            renderMechanicPanels();
+          }
+        }
+      } catch {} finally {
+        isAutoPulling = false;
+      }
+    }
+
+    // Pull fresh updates whenever switching back to the app/tab or regaining focus
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        backgroundSyncPull();
+      }
+    });
+    window.addEventListener("focus", () => {
+      backgroundSyncPull();
+    });
+
+    // Periodic background pull every 3 seconds so other devices stay near real-time
+    setInterval(() => {
+      backgroundSyncPull();
+    }, 3 * 1000);
 
     setInterval(() => {
       if (state.role === "mechanic" && !isMechanicUnlocked()) {
