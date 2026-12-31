@@ -345,14 +345,6 @@
   <!-- Floating Liquid Glass Search & Scan Notch -->
   <div class="pointer-events-none fixed inset-x-0 bottom-3 sm:bottom-4 z-40 px-2.5 sm:px-5 flex justify-center">
     <div class="pointer-events-auto w-full sm:w-fit max-w-full flex items-center justify-center gap-2 sm:gap-3.5">
-      <button id="openAppointmentBtn" type="button" aria-label="Schedule Appointment" title="Schedule Appointment" class="customer-only shrink-0 grid h-12 w-12 place-items-center rounded-full bg-[#151820]/85 hover:bg-[#1e232e] border border-white/15 text-white/90 shadow-[0_12px_28px_rgba(0,0,0,0.45)] backdrop-blur-md transition cursor-pointer">
-        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-          <line x1="16" y1="2" x2="16" y2="6" />
-          <line x1="8" y1="2" x2="8" y2="6" />
-          <line x1="3" y1="10" x2="21" y2="10" />
-        </svg>
-      </button>
       <button id="openMechanicMenuBtn" type="button" aria-label="Mechanic Menu" title="Mechanic Menu" class="mechanic-only hidden shrink-0 grid h-12 w-12 place-items-center rounded-full bg-[#151820]/85 hover:bg-[#1e232e] border border-white/15 text-white/85 shadow-[0_12px_28px_rgba(0,0,0,0.45)] backdrop-blur-md transition cursor-pointer">
         <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="4" y1="7" x2="20" y2="7" />
@@ -398,7 +390,7 @@
             <line x1="7" y1="9" x2="7" y2="15" />
             <line x1="10.5" y1="8.5" x2="10.5" y2="15.5" />
             <line x1="14" y1="9" x2="14" y2="15" />
-            <line x1="17" y1="8.5" x2="17" y2="15.5" />
+            <line x1="17.5" y1="8.5" x2="17.5" y2="15.5" />
           </svg>
         </button>
       </div>
@@ -941,7 +933,7 @@
         name: "Admin Mechanic",
         email: "admin",
         password: "uptechadmin",
-        role: "ADMIN",
+        role: "Owner",
         createdAt: 0
       }
     ];
@@ -1128,13 +1120,22 @@
     const statusEl = document.getElementById("syncStatus");
     const activeItems = state.items.filter(item => !isItemDeleted(item));
     const deletedIds = Object.keys(state.deletedItems || {});
+    const allowedRoles = ["Cashier", "Mechanic", "Owner", "default"];
+    const normalizedAccounts = (state.accounts || []).map(acc => {
+      const rawRole = String(acc?.role || "").trim();
+      const matched = allowedRoles.find(r => r.toLowerCase() === rawRole.toLowerCase());
+      return {
+        ...acc,
+        role: matched || "Mechanic"
+      };
+    });
     const payloadStr = JSON.stringify({
       key: state.syncSecret || "",
       items: activeItems,
       deletedIds,
       history: state.history,
       appointments: state.appointments,
-      accounts: state.accounts
+      accounts: normalizedAccounts
     });
 
     try {
@@ -1195,11 +1196,7 @@
     }
   }
 
-  function scheduleAutoSyncPush() {
-    // Auto-sync disabled by request; use Push Sheet or Pull Sheet manually.
-  }
-
-  function formatPeso(value) {
+    function formatPeso(value) {
       return "₱" + Number(value || 0).toLocaleString("en-PH");
     }
 
@@ -1276,7 +1273,7 @@
       const totalUnits = state.items.reduce((s, i) => s + Math.max(0, Number(i.stock || 0)), 0);
       const lowCount = state.items.filter(i => {
         const st = Math.max(0, Number(i.stock || 0));
-        return st > 0 && st <= Math.max(0, Number(i.minStock ?? 2));
+        return st > 0 && st <= 5;
       }).length;
       const outCount = state.items.filter(i => Math.max(0, Number(i.stock || 0)) <= 0).length;
 
@@ -1293,7 +1290,7 @@
       `).join("");
     }
 
-    document.getElementById("kpiStrip").addEventListener("click", e => {
+    document.getElementById("kpiStrip")?.addEventListener("click", e => {
       const btn = e.target.closest("[data-kpi]");
       if (!btn) return;
       const key = btn.dataset.kpi;
@@ -1306,7 +1303,7 @@
         title = "Low Stock SKUs";
         matches = state.items.filter(i => {
           const st = Math.max(0, Number(i.stock || 0));
-          return st > 0 && st <= Math.max(0, Number(i.minStock ?? 2));
+          return st > 0 && st <= 5;
         });
       } else if (key === "out") {
         title = "Out of Stock SKUs";
@@ -1329,7 +1326,7 @@
                   <div class="text-xs font-extrabold text-white truncate uppercase">${escapeXml(label)}</div>
                 </div>
                 <div class="shrink-0 text-right">
-                  <div class="text-xs font-mono font-extrabold ${st <= 0 ? "text-red-300" : st <= Math.max(0, Number(item.minStock ?? 2)) ? "text-amber-300" : "text-emerald-300"}">${st} qty</div>
+                  <div class="text-xs font-mono font-extrabold ${st <= 0 ? "text-red-300" : st <= 5 ? "text-amber-300" : "text-emerald-300"}">${st} qty</div>
                   <div class="text-[11px] font-bold text-[#ff7357]">${formatPeso(item.price)}</div>
                 </div>
               </button>
@@ -1340,7 +1337,7 @@
       document.getElementById("kpiGroupModal").showModal();
     });
 
-    document.getElementById("kpiGroupList").addEventListener("click", e => {
+    document.getElementById("kpiGroupList")?.addEventListener("click", e => {
       const btn = e.target.closest("[data-kpi-open-id]");
       if (!btn) return;
       const item = state.items.find(i => i.id === btn.dataset.kpiOpenId);
@@ -1352,7 +1349,6 @@
     function openProductDetail(item) {
       if (!item) return;
       const stock = Math.max(0, Number(item.stock || 0));
-      const minStock = Math.max(0, Number(item.minStock ?? 2));
       const title = [item.brand, item.name].filter(Boolean).join(" ").toUpperCase();
       const brandLabel = String(item.brand || item.sku || "UPTECH").toUpperCase();
       const detailBrandBanner = document.getElementById("detailBrandBanner");
@@ -1372,7 +1368,7 @@
       if (stock <= 0) {
         badge.textContent = "Out";
         badge.className = "shrink-0 rounded-lg border border-red-500/40 bg-red-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-red-300";
-      } else if (stock <= minStock) {
+      } else if (stock <= 5) {
         badge.textContent = `Low (${stock})`;
         badge.className = "shrink-0 rounded-lg border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-amber-300";
       } else {
@@ -1401,11 +1397,10 @@
 
       grid.innerHTML = filtered.map(item => {
         const stock = Math.max(0, Number(item.stock || 0));
-        const minStock = Math.max(0, Number(item.minStock ?? 2));
         const title = [item.brand, item.name].filter(Boolean).join(" ").toUpperCase();
         const badge = stock <= 0
           ? `<span class="rounded-lg border border-red-500/40 bg-red-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-red-300">Out</span>`
-          : stock <= minStock
+          : stock <= 5
             ? `<span class="rounded-lg border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-amber-300">Low (${stock})</span>`
             : `<span class="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-emerald-300">Stock (${stock})</span>`;
 
@@ -1503,152 +1498,7 @@
       subtotalEl.textContent = formatPeso(subtotal);
     }
 
-    document.getElementById("checkoutCartBtn").addEventListener("click", () => {
-      if (!state.cart.length) {
-        showToast("Your cart is empty.");
-        return;
-      }
-
-      let units = 0;
-      let total = 0;
-      const skus = [];
-      const itemLines = [];
-      const structuredItems = [];
-      const today = new Date().toISOString().split("T")[0];
-
-      state.cart.forEach(entry => {
-        const item = state.items.find(i => i.id === entry.id);
-        if (!item) return;
-        const qty = Math.min(Math.max(0, Number(item.stock || 0)), Math.max(1, Number(entry.qty || 1)));
-        if (qty <= 0) return;
-        item.stock = Math.max(0, Number(item.stock || 0) - qty);
-        item.updatedAt = Date.now();
-        const lineTotal = Number(item.price || 0) * qty;
-        units += qty;
-        total += lineTotal;
-        skus.push(item.sku);
-        itemLines.push(`${qty}x ${item.brand ? `${item.brand} ${item.name}` : item.name}`);
-        structuredItems.push({
-          sku: item.sku,
-          name: item.brand ? `${item.brand} ${item.name}` : item.name,
-          qty,
-          price: Number(item.price || 0),
-          total: lineTotal
-        });
-      });
-
-      if (units > 0) {
-        state.history.unshift({
-          id: "tx-" + Date.now(),
-          sku: skus.length > 1 ? `${skus.length} ITEMS (${skus.join(", ")})` : skus[0],
-          item: itemLines.join(" · "),
-          qty: units,
-          total,
-          customer: "MECHANIC CART",
-          date: today,
-          items: structuredItems
-        });
-      }
-
-      state.cart = [];
-      saveAll();
-      renderCartModal();
-      applyRoleUI();
-      closeDialogAnimated(document.getElementById("cartModal"));
-      showToast(`Checked out ${units} unit(s) for ${formatPeso(total)}.`);
-    });
-
-    async function copyTextToClipboard(text) {
-      const str = String(text ?? "");
-      if (!str) return false;
-
-      // 1. Try modern Clipboard API when allowed in current frame
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function" && window.isSecureContext) {
-        try {
-          await navigator.clipboard.writeText(str);
-          return true;
-        } catch {
-          // Fall through to execCommand fallback
-        }
-      }
-
-      // 2. Fallback: focus a temporary textarea inside the open dialog/document and execCommand('copy')
-      const host = document.getElementById("syncModal")?.open
-        ? document.getElementById("syncModal")
-        : document.body;
-      const ta = document.createElement("textarea");
-      ta.value = str;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.top = "50%";
-      ta.style.left = "50%";
-      ta.style.width = "1px";
-      ta.style.height = "1px";
-      ta.style.opacity = "0.01";
-      ta.style.zIndex = "99999";
-      host.appendChild(ta);
-
-      const prevActive = document.activeElement;
-      ta.focus();
-      ta.select();
-      ta.setSelectionRange(0, ta.value.length);
-
-      let copied = false;
-      try {
-        copied = Boolean(document.execCommand("copy"));
-      } catch {
-        copied = false;
-      }
-
-      try {
-        if (prevActive && typeof prevActive.focus === "function") prevActive.focus();
-      } catch {}
-      host.removeChild(ta);
-      return copied;
-    }
-
-    document.getElementById("copyScriptBtn").addEventListener("click", async () => {
-      const btn = document.getElementById("copyScriptBtn");
-      const statusEl = document.getElementById("syncStatus");
-      const copied = await copyTextToClipboard(APPS_SCRIPT_TEMPLATE);
-
-      if (copied) {
-        if (btn) {
-          const prevHtml = btn.innerHTML;
-          btn.innerHTML = `<span>✅</span><span>Copied Apps Script Code!</span>`;
-          setTimeout(() => {
-            btn.innerHTML = prevHtml;
-          }, 1800);
-        }
-        statusEl.textContent = "Code copied! Paste in Extensions → Apps Script.";
-        showToast("Apps Script code copied for your new sheet.");
-      } else {
-        statusEl.textContent = "Clipboard blocked by browser. Long-press or copy from prompt.";
-        showToast("Clipboard blocked in this browser frame.");
-      }
-    });
-
-    document.getElementById("demoUnlockBtn").addEventListener("click", () => {
-      startMechanicSession();
-      document.getElementById("pinModal").close();
-      applyRoleUI();
-      showToast("Mechanic mode unlocked (auto-logout in 15h).");
-    });
-
-    document.getElementById("pinForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const entered = document.getElementById("pinInput").value.trim();
-      if (entered === state.pinCode) {
-        startMechanicSession();
-        document.getElementById("pinModal").close();
-        applyRoleUI();
-        showToast("Mechanic mode unlocked (auto-logout in 15h).");
-      } else {
-        document.getElementById("pinError").textContent = "Invalid PIN. Please enter your 4–8 digit shop PIN.";
-      }
-    });
-
-    // Composer
+    // SKU Composer (Add / Edit)
     let composerPhotoData = "";
 
     function setComposerPhotoPreview(photoUrl = "") {
@@ -1689,7 +1539,7 @@
       });
     }
 
-    document.getElementById("photoFileInput").addEventListener("change", async e => {
+    document.getElementById("photoFileInput")?.addEventListener("change", async e => {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
@@ -1703,11 +1553,11 @@
       }
     });
 
-    document.getElementById("clearPhotoBtn").addEventListener("click", () => {
+    document.getElementById("clearPhotoBtn")?.addEventListener("click", () => {
       setComposerPhotoPreview("");
     });
 
-    document.getElementById("openComposerBtn").addEventListener("click", () => {
+    document.getElementById("openComposerBtn")?.addEventListener("click", () => {
       if (!isMechanicUnlocked()) return requestMechanicMode();
       document.getElementById("composerTitle").textContent = "Add to Inventory";
       document.getElementById("editIdInput").value = "";
@@ -1716,7 +1566,7 @@
       document.getElementById("composerModal").showModal();
     });
 
-    document.getElementById("composerForm").addEventListener("submit", e => {
+    document.getElementById("composerForm")?.addEventListener("submit", e => {
       e.preventDefault();
       const editId = document.getElementById("editIdInput").value.trim();
       const sku = document.getElementById("skuInput").value.trim().toUpperCase();
@@ -1730,18 +1580,44 @@
 
       if (editId) {
         const existing = state.items.find(i => i.id === editId);
-        if (existing) Object.assign(existing, { sku, category, brand, name, price, stock, fitment, photo: composerPhotoData, updatedAt: Date.now() });
+        if (existing) {
+          Object.assign(existing, {
+            sku,
+            category,
+            brand,
+            name,
+            price,
+            stock,
+            fitment,
+            photo: composerPhotoData,
+            updatedAt: Date.now()
+          });
+        }
       } else {
         state.items.unshift({
-          id: "sku-" + Date.now(), sku, category, brand, name, price, stock, minStock: 2,
-          fitment, rack: "SHOP", rating: 5.0, notes: "", photo: composerPhotoData, accent: "#ee4d2d", updatedAt: Date.now()
+          id: "sku-" + Date.now(),
+          sku,
+          category,
+          brand,
+          name,
+          price,
+          stock,
+          minStock: 2,
+          fitment,
+          rack: "SHOP",
+          rating: 5.0,
+          notes: "",
+          photo: composerPhotoData,
+          accent: "#ee4d2d",
+          updatedAt: Date.now()
         });
       }
+
       saveAll();
-      document.getElementById("composerModal").close();
+      closeDialogAnimated(document.getElementById("composerModal"));
       applyRoleUI();
       showToast(`Saved ${sku}.`);
-      scheduleAutoSyncPush(600);
+      scheduleAutoSyncPush(0);
     });
 
     // Appointments & Mechanic Menu
@@ -1776,7 +1652,7 @@
     }
 
     const apptPhoneInput = document.getElementById("apptPhoneInput");
-    apptPhoneInput.addEventListener("input", () => {
+    apptPhoneInput?.addEventListener("input", () => {
       apptPhoneInput.value = apptPhoneInput.value.replace(/\D/g, "").slice(0, 11);
     });
 
@@ -1787,7 +1663,7 @@
       apptConflictStatus.classList.toggle("hidden", !msg);
     }
 
-    document.getElementById("openAppointmentBtn").addEventListener("click", () => {
+    document.getElementById("openAppointmentBtn")?.addEventListener("click", () => {
       const dateInput = document.getElementById("apptDateInput");
       const today = new Date().toISOString().split("T")[0];
       dateInput.min = today;
@@ -1937,6 +1813,20 @@
         return acc;
       }, {});
 
+      const salesByDate = state.history.reduce((acc, tx) => {
+        if (!tx?.date) return acc;
+        if (!acc[tx.date]) acc[tx.date] = { total: 0, count: 0, qty: 0 };
+        acc[tx.date].total += Number(tx?.total || 0);
+        acc[tx.date].count += 1;
+        acc[tx.date].qty += Number(tx?.qty || 0);
+        return acc;
+      }, {});
+
+      const monthSales = Object.entries(salesByDate).reduce((sum, [dateKey, info]) => {
+        if (!dateKey.startsWith(`${year}-${String(month + 1).padStart(2, "0")}-`)) return sum;
+        return sum + Number(info.total || 0);
+      }, 0);
+
       const cells = [];
       for (let i = 0; i < firstDay; i++) {
         cells.push(`<div class="h-8"></div>`);
@@ -1945,19 +1835,48 @@
       for (let day = 1; day <= daysInMonth; day++) {
         const key = toDateKey(year, month, day);
         const count = countsByDate[key] || 0;
+        const saleInfo = salesByDate[key] || { total: 0, count: 0, qty: 0 };
+        const hasSales = saleInfo.count > 0 || saleInfo.total > 0;
         const isSelected = mechanicSelectedDate === key;
         const cls = isSelected
           ? "bg-[#ee4d2d] text-white border-[#ff9d66] font-extrabold"
-          : count > 0
+          : (count > 0 || hasSales)
             ? "bg-[#ee4d2d]/15 text-[#ffb38a] border-[#ee4d2d]/50 font-bold hover:bg-[#ee4d2d]/25"
-            : "bg-[#151820] text-[#9aa4b5] border-[#2a3140]/70 hover:text-white";
+            : "bg-[#151820] text-[#9aa4b5] border-[#2a3140]/70 hover:text-white hover:border-[#ee4d2d]/40";
         cells.push(`
-          <button type="button" data-cal-date="${key}" class="relative h-8 rounded-lg border text-[11px] font-mono flex items-center justify-center cursor-pointer transition ${cls}">
-            ${day}
-            ${count > 0 ? `<span class="absolute top-0.5 right-1 h-1.5 w-1.5 rounded-full ${isSelected ? "bg-white" : "bg-[#ff7357]"}"></span>` : ""}
+          <button type="button" data-cal-date="${key}" title="${escapeXml(formatDateWithMonthWord(key))} · Sales: ${formatPeso(saleInfo.total)}" class="relative h-9 rounded-lg border text-[11px] font-mono flex flex-col items-center justify-center cursor-pointer transition ${cls}">
+            <span class="leading-none">${day}</span>
+            <span class="mt-0.5 flex items-center gap-0.5">
+              ${hasSales ? `<span class="h-1.5 w-1.5 rounded-full ${isSelected ? "bg-white" : "bg-emerald-400"}"></span>` : ""}
+              ${count > 0 ? `<span class="h-1.5 w-1.5 rounded-full ${isSelected ? "bg-amber-200" : "bg-[#ff7357]"}"></span>` : ""}
+            </span>
           </button>
         `);
       }
+
+      const activeDateKey = mechanicSelectedDate || "";
+      const activeSale = activeDateKey ? (salesByDate[activeDateKey] || { total: 0, count: 0, qty: 0 }) : null;
+      const activeDaySales = activeDateKey
+        ? state.history.filter(tx => String(tx?.date || "") === activeDateKey)
+        : [];
+
+      const salesSummaryHtml = activeDateKey
+        ? `
+          <div class="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-300">Total Sales · ${escapeXml(formatDateWithMonthWord(activeDateKey))}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-base font-extrabold text-emerald-300">${formatPeso(activeSale.total)}</div>
+            </div>
+          </div>
+        `
+        : `
+          <div class="rounded-xl border border-[#2a3140] bg-[#151820]/80 px-3 py-2 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-[#9aa4b5]">Total Sales · ${escapeXml(monthLabel)}</span>
+            <span class="text-xs font-mono font-extrabold text-emerald-300">${formatPeso(monthSales)}</span>
+          </div>
+        `;
 
       return `
         <div class="rounded-xl border border-[#2a3140] bg-[#0c0e12]/80 p-2.5 flex flex-col gap-2">
@@ -1973,6 +1892,7 @@
             <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
           </div>
           <div class="grid grid-cols-7 gap-1">${cells.join("")}</div>
+          ${salesSummaryHtml}
         </div>
       `;
     }
@@ -2128,6 +2048,11 @@
         const clickedDate = dateBtn.dataset.calDate;
         mechanicSelectedDate = mechanicSelectedDate === clickedDate ? "" : clickedDate;
         return renderMechanicPanels();
+      }
+      const txBtn = e.target.closest("[data-tx-id]");
+      if (txBtn) {
+        const tx = state.history.find(h => h.id === txBtn.dataset.txId);
+        if (tx) return openPurchaseDetail(tx);
       }
       const btn = e.target.closest("[data-appt-id]");
       if (!btn) return;
@@ -2676,10 +2601,18 @@ function readSheetObjects_(sheet) {
 
 function writeSheetObjects_(sheet, headers, list) {
   sheet.clearContents();
+  if (sheet.getName() === SHEET_TABS.accounts) {
+    try { sheet.clearDataValidations(); } catch (err) {}
+  }
   var photoStats = { saved: 0, errors: [] };
   var normalizedList = (list || []).map(function(item) {
     var copy = {};
     headers.forEach(function(h) { copy[h] = item[h] !== undefined ? item[h] : ""; });
+    if (sheet.getName() === SHEET_TABS.accounts) {
+      var allowed = { cashier: "Cashier", mechanic: "Mechanic", owner: "Owner", "default": "default" };
+      var roleKey = String(copy.role || "").trim().toLowerCase();
+      copy.role = allowed[roleKey] || "Mechanic";
+    }
     if (sheet.getName() === SHEET_TABS.inventory && copy.photo) {
       var rawPhoto = String(copy.photo || "").trim();
       if (rawPhoto.indexOf("data:image/") === 0) {
@@ -2874,8 +2807,32 @@ function doPost(e) {
       state.autoSync = Boolean(e.target.checked);
       saveAll();
       document.getElementById("syncStatus").textContent = state.autoSync
-        ? "Auto Sync toggle saved (manual Push/Pull active)."
+        ? "Auto Sync enabled (syncs changes automatically)."
         : "Auto Sync off (manual Push/Pull active).";
+      if (state.autoSync) scheduleAutoSyncPush(300);
+    });
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      state.items = [];
+      state.cart = [];
+      state.history = [];
+      state.deletedItems = {};
+      saveAll();
+      applyRoleUI();
+      document.getElementById("syncStatus").textContent = "Local cache cleared. Pulling from Sheet...";
+      autoPullPublicCatalog();
+      showToast("Local cache cleared.");
+    });
+
+    document.getElementById("clearMechanicTabBtn").addEventListener("click", () => {
+      if (activeMechanicTab === "appointments") {
+        state.appointments = [];
+        localStorage.setItem(KEYS.appointments, "[]");
+      } else {
+        state.history = [];
+        saveAll();
+      }
+      renderMechanicPanels();
+      scheduleAutoSyncPush(400);
     });
     document.getElementById("resetDemoBtn").addEventListener("click", () => {
       state.items = [];
@@ -3280,17 +3237,43 @@ function doPost(e) {
 
     autoPullPublicCatalog();
 
-    // Auto-sync helpers: debounced push for mechanic edits + background pull for other devices
+    // Auto-sync helpers: immediate push for mechanic edits + 30s background pull for other devices
     let autoSyncPushTimer = null;
+    let isAutoPushing = false;
+    let pendingAutoPush = false;
     let isAutoPulling = false;
 
-    function scheduleAutoSyncPush(delayMs = 900) {
+    async function flushAutoSyncPush() {
+      if (!state.syncUrl) return;
+      if (isAutoPushing) {
+        pendingAutoPush = true;
+        return;
+      }
+      isAutoPushing = true;
+      pendingAutoPush = false;
+      try {
+        await pushToGoogleSheets({ silent: true });
+      } catch {} finally {
+        isAutoPushing = false;
+        if (pendingAutoPush) {
+          pendingAutoPush = false;
+          scheduleAutoSyncPush(120);
+        }
+      }
+    }
+
+    function scheduleAutoSyncPush(delayMs = 0) {
       if (!state.syncUrl) return;
       const mechActive = state.role === "mechanic" && isMechanicUnlocked();
       if (!state.autoSync && !mechActive) return;
       if (autoSyncPushTimer) clearTimeout(autoSyncPushTimer);
+      if (delayMs <= 0) {
+        flushAutoSyncPush();
+        return;
+      }
       autoSyncPushTimer = setTimeout(() => {
-        pushToGoogleSheets({ silent: true }).catch(() => {});
+        autoSyncPushTimer = null;
+        flushAutoSyncPush();
       }, delayMs);
     }
 
@@ -3359,10 +3342,10 @@ function doPost(e) {
       backgroundSyncPull();
     });
 
-    // Periodic background pull every 3 seconds so other devices stay near real-time
+    // Periodic background pull every 30 seconds so other devices stay in sync
     setInterval(() => {
       backgroundSyncPull();
-    }, 3 * 1000);
+    }, 30 * 1000);
 
     setInterval(() => {
       if (state.role === "mechanic" && !isMechanicUnlocked()) {
